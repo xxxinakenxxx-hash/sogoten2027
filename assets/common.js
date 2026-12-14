@@ -50,7 +50,7 @@
   function homeUrl(lang, who) {
     var q = 'page=home&lang=' + encodeURIComponent(lang);
     if (who.id) q += '&id=' + encodeURIComponent(who.id);
-    if (who.sid) q += '&sid=' + encodeURIComponent(who.sid);
+    if (who.sid) q += '&ses=' + encodeURIComponent(who.sid); // GAS は sid という名前を受け付けないため ses にする
     if (who.pass) q += '&pass=' + encodeURIComponent(who.pass);
     return cfg.publicExec + '?' + q;
   }
