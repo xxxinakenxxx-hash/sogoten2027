@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>総合展2027 受付</title>
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<!-- G0-7 受付のホーム画面。大きなボタン3つだけ（ブースを探す・AIに聞く・会場MAPを見る）。
+     メモ・セミナー・実演・おすすめ・経路は出さない。行き先の画面（G6-1・G1-1・G6-2）は工程2・6で作る。 -->
+<body class="theme-green">
+  <div class="bar"><span><span data-t="receptionTitle">受付</span><span class="who" data-t="receptionLabel">受付</span></span><select class="lang" id="lang" aria-label="Language"></select></div>
+  <main style="display:flex;flex-direction:column;justify-content:center">
+    <a class="btn primary big" id="search" href="#">🔍 <span data-t="rSearch">ブースを探す</span></a>
+    <a class="btn primary big" id="ask" href="#">💬 <span data-t="rAsk">AIに聞く</span></a>
+    <a class="btn primary big" id="map" href="#">🗺 <span data-t="rMap">会場MAPを見る</span></a>
+  </main>
+<script src="../assets/config.js"></script>
+<script src="../assets/i18n.js"></script>
+<script src="../assets/common.js"></script>
+<script src="reception.js"></script>
+<script>
+(function () {
+  var pass = Reception.load();
+  if (!pass) { location.replace('./'); return; }
+  var lang = App.getLang();
+  function draw(l) {
+    lang = l;
+    I18N.apply(l);
+    var tail = '?mode=reception&lang=' + l + '#pass=' + encodeURIComponent(pass);
+    document.getElementById('search').href = '../search/' + tail;
+    document.getElementById('ask').href = '../ask/' + tail;
+    document.getElementById('map').href = '../map/' + tail;
+  }
+  App.setupLangSelect(document.getElementById('lang'), lang, draw, '');
+  draw(lang);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>総合展2027 受付</title>
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<!-- G0-6 受付の入口。同意と入場証のQRの読み取りは飛ばす。
+     会社の Google アカウントでログインした社員だけが開ける（工程1でユーザーが決めた）。
+     ログインを確かめたら、利用区分を丸菱スタッフとして入場を T12 に書き（A28）、受付のホーム画面（G0-7）を開く。 -->
+<body class="theme-green">
+  <div class="bar"><span><span data-t="receptionTitle">受付</span><span class="who" data-t="receptionLabel">受付</span></span></div>
+  <main>
+    <div class="center" id="loading">
+      <div class="spin"></div>
+      <div data-t="receptionOpening">受付モードを開いています…</div>
+      <div class="muted" data-t="receptionLogin"></div>
+    </div>
+    <div class="card hidden" id="error">
+      <p class="error" id="errText"></p>
+      <a class="btn primary" href="./" data-t="retry">もう一度開く</a>
+    </div>
+  </main>
+<script src="../assets/config.js"></script>
+<script src="../assets/i18n.js"></script>
+<script src="../assets/common.js"></script>
+<script src="reception.js"></script>
+<script>
+(function () {
+  var lang = App.getLang();
+  I18N.apply(lang);
+  function fail(key) {
+    document.getElementById('loading').classList.add('hidden');
+    document.getElementById('errText').textContent = I18N.t(lang, key);
+    document.getElementById('error').classList.remove('hidden');
+  }
+  if (!App.configured()) { fail('noData'); return; }
+  var fromLogin = App.hashParams().get('pass');
+  if (fromLogin) { Reception.save(fromLogin); history.replaceState(null, '', location.pathname); }
+  var pass = Reception.load();
+  if (!pass) { location.replace(App.cfg.staffExec + '?page=login&for=reception&lang=' + lang); return; }
+  App.post({ action: 'reception', pass: pass, lang: lang }).then(function (res) {
+    if (res && res.ok) { location.replace('home.html'); return; }
+    Reception.clear();
+    if (fromLogin) { fail('receptionNG'); return; }
+    location.replace(App.cfg.staffExec + '?page=login&for=reception&lang=' + lang);
+  }).catch(function () { fail('receptionNG'); });
+})();
+</script>
+</body>
+</html>

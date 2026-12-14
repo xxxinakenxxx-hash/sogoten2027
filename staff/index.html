@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>総合展2027 営業の入口</title>
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<!-- G0-3 営業の入口の画面。だれでも開ける。「丸菱グループ社員はこちら」と「海外社員はこちら」の2つだけを置く。 -->
+<body class="theme-navy">
+  <div class="bar"><span><span data-t="staffTitle">営業の入口</span><span class="who" data-t="staffLabel">営業</span></span><select class="lang" id="lang" aria-label="Language"></select></div>
+  <main>
+    <div class="card hidden" id="error"><p class="error" data-t="noData"></p></div>
+    <div id="body">
+      <div class="card">
+        <p class="h" data-t="staffGroup">丸菱グループの社員の方</p>
+        <div class="muted" data-t="staffGroupNote"></div>
+        <a class="btn primary" id="groupBtn" href="#" data-t="staffGroupBtn">丸菱グループ社員はこちら</a>
+      </div>
+      <div class="card">
+        <p class="h" data-t="overseasTitle">海外の社員の方</p>
+        <div class="muted" data-t="overseasNote"></div>
+        <a class="btn outline" id="overseasBtn" href="#" data-t="overseasBtn">海外社員はこちら</a>
+      </div>
+    </div>
+  </main>
+<script src="../assets/config.js"></script>
+<script src="../assets/i18n.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+(function () {
+  var lang = App.getLang();
+  function draw(l) {
+    lang = l;
+    I18N.apply(l);
+    document.getElementById('groupBtn').href = App.cfg.staffExec + '?page=login&for=staff&lang=' + l;
+    document.getElementById('overseasBtn').href = App.cfg.publicExec + '?page=overseas&lang=' + l;
+  }
+  App.setupLangSelect(document.getElementById('lang'), lang, draw, '');
+  if (!App.configured()) {
+    I18N.apply(lang);
+    document.getElementById('body').classList.add('hidden');
+    document.getElementById('error').classList.remove('hidden');
+    return;
+  }
+  draw(lang);
+})();
+</script>
+</body>
+</html>

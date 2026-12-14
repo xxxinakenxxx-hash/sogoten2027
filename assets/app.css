@@ -1,0 +1,46 @@
+/* 総合展2027 共通の見た目（工程1で承認された見た目の案）
+   お客様＝赤、営業＝紺、受付＝深い緑 */
+:root{
+  --main:#d8344f; --main-deep:#a8243b; --main-tint:#fbeaed;
+  --ink:#1f1f1f; --muted:#5c5c5c; --surface:#f6f6f6; --line:#e2e2e2;
+  --rb:6px; --rc:8px;
+}
+body.theme-navy{--main:#1f3a68; --main-deep:#16294a; --main-tint:#e6ecf5}
+body.theme-green{--main:#1d6b4f; --main-deep:#14503a; --main-tint:#e3f1eb}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;color:var(--ink);background:var(--surface);line-height:1.7;font-size:15px;min-height:100vh;display:flex;flex-direction:column}
+.bar{background:var(--main);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px;position:sticky;top:0;z-index:5}
+.who{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:1px 7px;margin-left:6px;background:#fff;color:var(--main-deep);vertical-align:middle}
+.lang{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.7);color:#fff;border-radius:var(--rb);font-size:13px;padding:3px 6px;font-family:inherit}
+.lang option{color:#1f1f1f}
+main{padding:14px;flex:1;max-width:560px;width:100%;margin:0 auto}
+.card{background:#fff;border-radius:var(--rc);padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.h{font-weight:700;font-size:17px;margin:0 0 6px}
+.muted{color:var(--muted);font-size:12.5px}
+.btn{display:block;width:100%;text-align:center;border-radius:var(--rb);padding:13px;font-weight:700;font-size:16px;border:none;margin:10px 0;cursor:pointer;text-decoration:none;font-family:inherit}
+.btn.primary{background:var(--main);color:#fff}
+.btn.outline{background:#fff;color:var(--main-deep);border:1.5px solid var(--main-deep)}
+.btn.big{padding:30px 10px;font-size:22px}
+.btn[disabled]{opacity:.5;cursor:default}
+.tag{display:inline-block;background:var(--main-tint);color:var(--main-deep);font-size:12px;border-radius:4px;padding:1px 6px;font-weight:700}
+.temp{background:#fff7d6;border:1px dashed #b38600;color:#6b5000;font-size:12.5px;padding:8px;border-radius:4px;margin-bottom:8px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border-radius:var(--rc);padding:14px 8px;text-align:center;font-weight:700;font-size:15px;border:1px solid var(--line);color:var(--ink);text-decoration:none;display:block}
+.tile i{display:block;font-style:normal;font-size:24px}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;gap:12px;color:var(--muted);text-align:center}
+.spin{width:38px;height:38px;border:4px solid var(--main-tint);border-top-color:var(--main);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.field{width:100%;background:#fff;border:1px solid #bbb;border-radius:var(--rb);padding:11px;font-size:16px;margin:4px 0 12px;font-family:inherit}
+.error{color:#a8243b;font-weight:700;font-size:14px}
+.rec{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.rec b{font-size:15px}
+.foot{font-size:12.5px;text-align:center;color:var(--muted);padding:12px;border-top:1px solid var(--line);background:#fff}
+.foot a{color:var(--main-deep)}
+.back{font-size:14px;color:var(--main-deep);margin-bottom:8px;display:inline-block;text-decoration:none}
+.cam{position:relative;background:#333;border-radius:var(--rc);overflow:hidden;aspect-ratio:1/1;margin-bottom:12px}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam:after{content:"";position:absolute;left:18%;top:18%;width:64%;height:64%;border:3px solid #fff;border-radius:8px}
+dialog{border:none;border-radius:var(--rc);max-width:520px;width:92%;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+.hidden{display:none!important}

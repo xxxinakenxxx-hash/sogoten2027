@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>総合展2027</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<!-- G0-1 入口の画面（お客様）。招待状のQRで開き、入場証の番号を GAS のはじめの画面（G0-2）へ渡して移るだけ。どの表にも触れない。 -->
+<body class="theme-red">
+  <div class="bar"><span><span data-t="appName">総合展2027</span><span class="who" data-t="customerLabel">お客様</span></span></div>
+  <main>
+    <div class="center" id="loading">
+      <div class="spin"></div>
+      <div data-t="loading">読み込んでいます…</div>
+      <div class="muted" data-t="dates"></div>
+    </div>
+    <div class="card hidden" id="error"><p class="error" data-t="noData"></p></div>
+  </main>
+<script src="assets/config.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/common.js"></script>
+<script>
+(function () {
+  App.maybeReset();
+  var lang = App.getLang();
+  I18N.apply(lang);
+  if (!App.configured()) {
+    document.getElementById('loading').classList.add('hidden');
+    document.getElementById('error').classList.remove('hidden');
+    return;
+  }
+  // 招待状のQRの中の入場証の番号（?id=）。読まずに開いたときはセッションIDだけを付ける
+  var id = (App.params().get('id') || '').trim();
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) id = '';
+  var sid = App.getSid();
+  location.replace(App.homeUrl(lang, { id: id, sid: sid }));
+})();
+</script>
+</body>
+</html>

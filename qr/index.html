@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>総合展2027 入場証のQRを読む</title>
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<!-- G0-5 入場証のQRを読む画面。アプリの中のカメラで入場証のQRを読み、入場証の番号を付けてはじめの画面（G0-2）に戻る。どの表にも触れない。 -->
+<body class="theme-red">
+  <div class="bar"><span data-t="qrTitle">入場証のQRを読む</span><select class="lang" id="lang" aria-label="Language"></select></div>
+  <main>
+    <a class="back" id="back" href="#">‹ <span data-t="back">もどる</span></a>
+    <div class="cam"><video id="video" playsinline muted></video></div>
+    <div class="card" style="text-align:center" id="guide" data-t="qrGuide"></div>
+    <p class="error hidden" id="msg"></p>
+    <canvas id="canvas" class="hidden"></canvas>
+  </main>
+<script src="../assets/config.js"></script>
+<script src="../assets/i18n.js"></script>
+<script src="../assets/common.js"></script>
+<script src="../assets/vendor/jsqr/jsQR.js"></script>
+<script>
+(function () {
+  var lang = App.getLang();
+  var sid = App.getSid();
+  var msg = document.getElementById('msg');
+  function draw(l) { lang = l; I18N.apply(l); document.getElementById('back').href = App.homeUrl(l, { sid: sid }); }
+  App.setupLangSelect(document.getElementById('lang'), lang, draw, '');
+  draw(lang);
+  function show(key) { msg.textContent = I18N.t(lang, key); msg.classList.remove('hidden'); }
+  if (!App.configured()) { show('noData'); return; }
+
+  /** 読んだ中身から入場証の番号を取り出す（番号そのもの、または ?id= の付いた住所） */
+  function pickId(text) {
+    text = String(text || '').trim();
+    try { var u = new URL(text); var q = u.searchParams.get('id'); if (q) text = q.trim(); } catch (e) {}
+    return /^[A-Za-z0-9_-]{1,64}$/.test(text) ? text : '';
+  }
+
+  var video = document.getElementById('video');
+  var canvas = document.getElementById('canvas');
+  var ctx = canvas.getContext('2d', { willReadFrequently: true });
+  var detector = ('BarcodeDetector' in window) ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
+  var done = false, misses = 0;
+
+  function found(raw) {
+    var id = pickId(raw);
+    if (!id) { misses++; if (misses % 20 === 1) show('qrFail'); return; }
+    done = true;
+    try { video.srcObject.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    location.replace(App.homeUrl(lang, { id: id, sid: sid }));
+  }
+
+  function tick() {
+    if (done) return;
+    if (video.readyState >= 2) {
+      if (detector) {
+        detector.detect(video).then(function (codes) { if (codes.length) found(codes[0].rawValue); }).catch(function () {}).then(function () { setTimeout(tick, 200); });
+        return;
+      }
+      canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      var code = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+      if (code && code.data) found(code.data);
+    }
+    setTimeout(tick, 200);
+  }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { show('camError'); return; }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
+    .then(function (stream) { video.srcObject = stream; return video.play(); })
+    .then(tick)
+    .catch(function () { show('camError'); });
+})();
+</script>
+</body>
+</html>
