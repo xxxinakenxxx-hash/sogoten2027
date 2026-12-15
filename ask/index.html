@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
 .wave i:nth-child(1){height:8px}.wave i:nth-child(2){height:18px;animation-delay:.15s}.wave i:nth-child(3){height:12px;animation-delay:.3s}.wave i:nth-child(4){height:20px;animation-delay:.45s}
 @keyframes w{50%{transform:scaleY(.35)}}
 .inbar{flex:none;background:#fff;border-top:1px solid #e6d9d0;padding:10px 16px calc(12px + env(safe-area-inset-bottom)) 8px;display:flex;align-items:flex-end;gap:8px}
-.inbar textarea{flex:1;min-height:52px;max-height:120px;border-radius:24px;background:#f4eee9;border:2px solid transparent;padding:12px 16px;font-size:17px;font-family:inherit;resize:none;color:var(--ink);overflow-y:hidden}
+.inbar textarea{flex:1;min-height:52px;max-height:120px;border-radius:24px;background:#f4eee9;border:2px solid transparent;padding:12px 16px;font-size:17px;font-family:inherit;resize:none;color:var(--ink)}
 .inbar textarea:focus{outline:none;background:#fff;border-color:var(--main)}
 .mic{flex:none;min-width:112px;height:58px;border-radius:999px;gap:4px;font-size:19px;font-weight:700;border:none;background:var(--main);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 var(--deep);position:relative;padding:0 14px}
 .mic svg{width:26px;height:26px}
@@ -154,7 +154,7 @@ button{font-family:inherit;cursor:pointer}
     var has = !!box.value.trim();
     $('send').classList.toggle('hidden', !has && !listening);
     $('send').disabled = !has || busy;
-    box.style.height = 'auto'; box.style.height = Math.min(box.scrollHeight, 120) + 'px'; box.style.overflowY = box.scrollHeight > 120 ? 'auto' : 'hidden';
+    box.style.height = 'auto'; box.style.height = Math.min(box.scrollHeight, 120) + 'px';
     if (!reception) { try { localStorage.setItem(DRAFT_KEY, box.value); } catch (e) {} } // 送れなかったときに戻せるように（V-8）
   }
   box.addEventListener('input', onInput);
@@ -171,19 +171,13 @@ button{font-family:inherit;cursor:pointer}
     if (rec) { try { rec.abort(); } catch (e) {} }
     rec = new SR();
     rec.lang = VOICE[lang] || 'ja-JP';
-    rec.interimResults = true;
-    // Android の Chrome は、話し続けて聞く形（continuous）がうまく動かないため、1回話したら止まる形にする
-    rec.continuous = !/Android/i.test(navigator.userAgent);
+    rec.interimResults = true; rec.continuous = true;
     rec.onresult = function (ev) {
       var s = '';
       for (var i = 0; i < ev.results.length; i++) s += ev.results[i][0].transcript;
       box.value = base + s; onInput();
     };
-    rec.onerror = function (ev) {
-      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') showNotice(t('micDenied'));
-      else if (ev.error !== 'aborted') showNotice(t('voiceErr') + '（' + ev.error + '）');
-      stopListen();
-    };
+    rec.onerror = function (ev) { if (ev.error !== 'aborted' && ev.error !== 'no-speech') showNotice(t('voiceErr')); stopListen(); };
     rec.onend = function () { stopListen(); };
   }
   function stopListen() {
@@ -195,10 +189,9 @@ button{font-family:inherit;cursor:pointer}
   }
   $('mic').onclick = function () {
     if (!rec) { showNotice(t('noVoice')); return; }
-    if (!window.isSecureContext) { showNotice(t('noVoice')); return; }
     if (listening) { try { rec.stop(); } catch (e) {} stopListen(); return; }
     base = box.value ? box.value + ' ' : '';
-    try { rec.start(); } catch (e) { showNotice(t('voiceErr') + '（' + (e && e.name || 'start') + '）'); setupVoice(); return; }
+    try { rec.start(); } catch (e) { return; }
     listening = true; hideNotice();
     $('mic').classList.add('on');
     $('mic').innerHTML = '⏹ ' + esc(t('stopTalk'));
