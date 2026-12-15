@@ -52,7 +52,8 @@
       noVoice: 'この端末では声の入力が使えません。文字で入力してください。',
       voiceErr: 'うまく聞き取れませんでした。もう一度「話す」を押してください。',
       askBusy: 'ただいまAIが混み合っています。少し待ってから、もう一度送ってください。',
-      askStopped: 'うまく答えられませんでした。もう一度送るか、総合案内（会場中央）へお越しください。'
+      askStopped: 'うまく答えられませんでした。もう一度送るか、総合案内（会場中央）へお越しください。',
+      micDenied: 'マイクが使えません。ブラウザの設定で、このページのマイクを「許可」にしてください。'
     },
     en: {
       langName: 'English', appName: 'Sogoten 2027', dates: 'June 23 (Wed) & 24 (Thu), Grand Messe Kumamoto',
@@ -104,7 +105,8 @@
       noVoice: 'Voice input is not available on this device. Please type instead.',
       voiceErr: 'We could not catch that. Please press "Talk" again.',
       askBusy: 'The AI is busy right now. Please wait a moment and send again.',
-      askStopped: 'We could not answer. Please send again, or visit the Information Desk (center of the hall).'
+      askStopped: 'We could not answer. Please send again, or visit the Information Desk (center of the hall).',
+      micDenied: 'The microphone is blocked. Please allow the microphone for this page in your browser settings.'
     },
     zh: {
       langName: '中文', appName: '综合展2027', dates: '6月23日（周三）・24日（周四）熊本Grand Messe',
@@ -156,7 +158,8 @@
       noVoice: '此设备无法使用语音输入，请用文字输入。',
       voiceErr: '没有听清楚，请再按一次「说话」。',
       askBusy: 'AI目前繁忙，请稍候再发送。',
-      askStopped: '未能回答。请再发送一次，或前往综合服务台（会场中央）。'
+      askStopped: '未能回答。请再发送一次，或前往综合服务台（会场中央）。',
+      micDenied: '无法使用麦克风。请在浏览器设置中允许此页面使用麦克风。'
     },
     ko: {
       langName: '한국어', appName: '종합전2027', dates: '6월 23일(수)・24일(목) 그랑메세 구마모토',
@@ -208,7 +211,8 @@
       noVoice: '이 기기에서는 음성 입력을 쓸 수 없습니다. 문자로 입력해 주세요.',
       voiceErr: '잘 알아듣지 못했습니다. 「말하기」를 다시 눌러 주세요.',
       askBusy: '지금 AI가 혼잡합니다. 잠시 후 다시 보내 주세요.',
-      askStopped: '답변하지 못했습니다. 다시 보내거나 종합안내(회장 중앙)로 와 주세요.'
+      askStopped: '답변하지 못했습니다. 다시 보내거나 종합안내(회장 중앙)로 와 주세요.',
+      micDenied: '마이크를 쓸 수 없습니다. 브라우저 설정에서 이 페이지의 마이크를 「허용」으로 해 주세요.'
     }
   };
   var CODES = ['ja', 'en', 'zh', 'ko'];
