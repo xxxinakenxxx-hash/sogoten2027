@@ -83,7 +83,7 @@ button{font-family:inherit;cursor:pointer}
     <circle cx="21" cy="45" r="3.4" fill="#ff9fae" opacity=".7"/><circle cx="43" cy="45" r="3.4" fill="#ff9fae" opacity=".7"/>
     <path d="M28 46c2.5 2.5 5.5 2.5 8 0" stroke="#3a2a22" stroke-width="2.2" fill="none" stroke-linecap="round"/>
   </symbol>
-  <symbol id="mic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="micIcon" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
 </svg>
 
 <div class="top">
@@ -105,7 +105,7 @@ button{font-family:inherit;cursor:pointer}
 <div class="listen hidden" id="listen"><span class="wave"><i></i><i></i><i></i><i></i></span><span data-t="listening">聞いています… 終わったら ⏹ を押す</span></div>
 <div class="inbar">
   <textarea id="text" rows="1" data-tp="inputPh" placeholder="メッセージを入力"></textarea>
-  <button class="mic" id="mic" type="button"><span class="ring"></span><svg><use href="#mic"/></svg><span data-t="talk">話す</span></button>
+  <button class="mic" id="mic" type="button"><span class="ring"></span><svg><use href="#micIcon"/></svg><span data-t="talk">話す</span></button>
   <button class="send hidden" id="send" type="button" data-t="send">送る</button>
 </div>
 
@@ -189,7 +189,7 @@ button{font-family:inherit;cursor:pointer}
   function stopListen() {
     listening = false;
     $('mic').classList.remove('on');
-    $('mic').innerHTML = '<span class="ring"></span><svg><use href="#mic"/></svg><span>' + esc(t('talk')) + '</span>';
+    $('mic').innerHTML = '<span class="ring"></span><svg><use href="#micIcon"/></svg><span>' + esc(t('talk')) + '</span>';
     $('listen').classList.add('hidden');
     onInput();
   }
