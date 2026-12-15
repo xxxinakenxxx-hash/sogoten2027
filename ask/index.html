@@ -171,7 +171,9 @@ button{font-family:inherit;cursor:pointer}
     if (rec) { try { rec.abort(); } catch (e) {} }
     rec = new SR();
     rec.lang = VOICE[lang] || 'ja-JP';
-    rec.interimResults = true; rec.continuous = true;
+    rec.interimResults = true;
+    // Android の Chrome は、話し続けて聞く形（continuous）がうまく動かないため、1回話したら止まる形にする
+    rec.continuous = !/Android/i.test(navigator.userAgent);
     rec.onresult = function (ev) {
       var s = '';
       for (var i = 0; i < ev.results.length; i++) s += ev.results[i][0].transcript;
