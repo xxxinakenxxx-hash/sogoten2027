@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>総合展2027 AIに相談</title>
+<!-- G1-1 相談の画面と G1-2 AIが案内したブースのカード（工程2。見た目は稲森が決めた案5：LINE と同じ形）。
+     だれが使うかで色を変える：お客様は赤、営業は紺、受付は緑。
+     受付の端末（?mode=reception）では、セミナー・実演を出さず、話した内容を端末に残さない。 -->
+<style>
+:root{--main:#d8344f;--deep:#a8243b;--pink:#fbeaed;--ink:#2b2b2b;--soft:#6b5b55;--chat:#f3e7df}
+body.theme-navy{--main:#1f3a68;--deep:#16294a;--pink:#e6ecf5;--chat:#e9edf3}
+body.theme-green{--main:#1d6b4f;--deep:#14503a;--pink:#e3f1eb;--chat:#e7f0eb}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic","Noto Sans JP","Yu Gothic",sans-serif;color:var(--ink);background:var(--chat);line-height:1.55;display:flex;flex-direction:column;height:100dvh}
+button{font-family:inherit;cursor:pointer}
+.top{background:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #e6d9d0;flex:none}
+.top .bk{font-size:30px;color:var(--deep);line-height:1;width:32px;text-decoration:none;text-align:center}
+.top .av{width:38px;height:38px}
+.top .nm{flex:1;font-weight:700;font-size:18px}
+.top .who{font-size:12px;font-weight:700;border-radius:4px;padding:1px 7px;margin-left:6px;background:var(--main);color:#fff;vertical-align:middle}
+.top select{background:var(--pink);color:var(--deep);border:none;border-radius:999px;padding:5px 10px;font-size:14px;font-weight:700;font-family:inherit}
+.notice{flex:none;background:#fff4d6;color:#6b4b00;font-size:15px;font-weight:700;padding:8px 12px;text-align:center}
+.talk{flex:1;overflow:auto;padding:10px 10px 4px;font-size:18px}
+.day{text-align:center;margin:2px 0 8px}
+.day span{background:rgba(0,0,0,.18);color:#fff;font-size:12.5px;border-radius:999px;padding:2px 10px}
+.l{display:flex;gap:6px;align-items:flex-start;margin:8px 0}
+.l .av{flex:none;width:40px;height:40px}
+.l .who{font-size:12.5px;color:var(--soft);margin:0 0 2px 4px}
+.l .b{background:#fff;border-radius:18px;padding:9px 13px;max-width:min(78vw,420px);white-space:pre-wrap;word-break:break-word}
+.say{display:inline-flex;align-items:center;gap:4px;margin-top:6px;background:var(--pink);color:var(--deep);border:none;border-radius:999px;padding:3px 12px;font-size:15px;font-weight:700}
+.chs{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.chs button{background:#fff;border:2px solid var(--main);color:var(--deep);border-radius:999px;padding:6px 12px;font-size:16px;font-weight:700;text-align:left}
+.r{display:flex;justify-content:flex-end;align-items:flex-end;gap:4px;margin:8px 0}
+.r .b{background:var(--main);color:#fff;border-radius:18px;padding:9px 13px;max-width:min(78vw,420px);white-space:pre-wrap;word-break:break-word}
+.time{font-size:11px;color:#8a7a72}
+.dots{display:inline-flex;gap:4px}.dots i{width:8px;height:8px;border-radius:50%;background:#c9b8ae;animation:d 1s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes d{50%{opacity:.3}}
+.safe{text-align:center;font-size:13.5px;color:var(--soft);margin:2px 0 6px}
+.quick-h{flex:none;font-size:13px;color:var(--soft);padding:4px 12px 0}
+.quick{flex:none;display:flex;flex-direction:column;gap:6px;padding:8px 10px 6px;max-height:42vh;overflow:auto}
+.chip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--main);color:var(--deep);border-radius:999px;padding:7px 14px;font-size:16.5px;font-weight:700;text-align:left}
+.listen{flex:none;background:#fff;text-align:center;font-weight:700;color:var(--deep);font-size:16px;padding:6px 0 0;display:flex;justify-content:center;gap:8px;align-items:center}
+.wave{display:flex;gap:3px;align-items:center;height:22px}
+.wave i{display:block;width:4px;border-radius:2px;background:var(--main);animation:w 1s ease-in-out infinite}
+.wave i:nth-child(1){height:8px}.wave i:nth-child(2){height:18px;animation-delay:.15s}.wave i:nth-child(3){height:12px;animation-delay:.3s}.wave i:nth-child(4){height:20px;animation-delay:.45s}
+@keyframes w{50%{transform:scaleY(.35)}}
+.inbar{flex:none;background:#fff;border-top:1px solid #e6d9d0;padding:8px 8px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:8px}
+.inbar textarea{flex:1;min-height:52px;max-height:120px;border-radius:24px;background:#f4eee9;border:2px solid transparent;padding:12px 16px;font-size:17px;font-family:inherit;resize:none;color:var(--ink)}
+.inbar textarea:focus{outline:none;background:#fff;border-color:var(--main)}
+.mic{flex:none;min-width:112px;height:58px;border-radius:999px;gap:4px;font-size:19px;font-weight:700;border:none;background:var(--main);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 var(--deep);position:relative;padding:0 14px}
+.mic svg{width:26px;height:26px}
+.mic.on{background:#fff;color:var(--deep);border:3px solid var(--main);box-shadow:none;font-size:18px}
+.mic .ring{position:absolute;inset:-7px;border-radius:999px;border:3px solid var(--main);animation:r 1.4s ease-out infinite;pointer-events:none}
+.mic:disabled{background:#cfc6c1;box-shadow:none}
+.mic:disabled .ring{display:none}
+@keyframes r{from{transform:scale(.95);opacity:.7}to{transform:scale(1.08);opacity:0}}
+.send{flex:none;width:58px;height:58px;border-radius:50%;border:none;background:var(--deep);color:#fff;font-weight:700;font-size:16px}
+.send:disabled{opacity:.4}
+.card{background:#fff;border-radius:18px;overflow:hidden;margin:6px 0 6px 46px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card .hd{background:var(--main);color:#fff;font-weight:700;font-size:16px;padding:7px 12px}
+.bo{display:flex;align-items:center;gap:9px;padding:9px 12px;border-bottom:1px solid #f1e6df}
+.bo .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--main);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center}
+.bo .t{flex:1;line-height:1.3}
+.bo .nm{font-weight:700;font-size:17px}
+.bo .no{font-size:15px}.bo .no b{font-size:18px;color:var(--deep)}
+.bo .ok{font-size:12.5px;color:#2f7d5b;font-weight:700}
+.bo .pl{font-size:14.5px;color:var(--soft)}
+.card .note{font-size:12.5px;color:var(--soft);padding:6px 12px 8px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="face" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="32" fill="#ffe9d6"/>
+    <circle cx="32" cy="38" r="20" fill="#ffd9b8"/>
+    <path d="M14 30c0-10 8-16 18-16s18 6 18 16c-6 2-30 2-36 0z" fill="#fff"/>
+    <circle cx="22" cy="18" r="6" fill="#fff"/><circle cx="32" cy="14" r="7" fill="#fff"/><circle cx="42" cy="18" r="6" fill="#fff"/>
+    <circle cx="25" cy="39" r="2.6" fill="#3a2a22"/><circle cx="39" cy="39" r="2.6" fill="#3a2a22"/>
+    <circle cx="21" cy="45" r="3.4" fill="#ff9fae" opacity=".7"/><circle cx="43" cy="45" r="3.4" fill="#ff9fae" opacity=".7"/>
+    <path d="M28 46c2.5 2.5 5.5 2.5 8 0" stroke="#3a2a22" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="mic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="top">
+  <a class="bk" id="back" href="#" aria-label="back">‹</a>
+  <svg class="av"><use href="#face"/></svg>
+  <span class="nm"><span data-t="askTitle">AIに相談</span><span class="who hidden" id="whoTag"></span></span>
+  <select id="lang" aria-label="Language"></select>
+</div>
+<div class="notice hidden" id="notice"></div>
+<div class="talk" id="talk">
+  <div class="day"><span data-t="today">今日</span></div>
+  <div class="l"><svg class="av"><use href="#face"/></svg><div><div class="who" data-t="guide">案内係</div><div class="b" data-t="askHello"></div></div></div>
+  <div class="safe" data-t="safeNote">🔒 お名前や取引先名は入れなくて大丈夫です</div>
+</div>
+<div id="quickWrap">
+  <div class="quick-h" data-t="quickHead">👇 近いものを押してもOK</div>
+  <div class="quick" id="quick"></div>
+</div>
+<div class="listen hidden" id="listen"><span class="wave"><i></i><i></i><i></i><i></i></span><span data-t="listening">聞いています… 終わったら ⏹ を押す</span></div>
+<div class="inbar">
+  <textarea id="text" rows="1" data-tp="inputPh" placeholder="メッセージを入力"></textarea>
+  <button class="mic" id="mic" type="button"><span class="ring"></span><svg><use href="#mic"/></svg><span data-t="talk">話す</span></button>
+  <button class="send hidden" id="send" type="button" data-t="send">送る</button>
+</div>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/i18n.js"></script>
+<script src="../assets/common.js"></script>
+<script src="../reception/reception.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var hp = App.hashParams();
+  var reception = App.params().get('mode') === 'reception';
+  var who = { id: hp.get('id') || '', sid: hp.get('ses') || '', pass: hp.get('pass') || '' };
+  if (reception && !who.pass) who.pass = Reception.load();
+  if (!who.id && !who.pass && !who.sid) who.sid = App.getSid();
+  var staff = !!who.pass && !reception;
+  document.body.className = reception ? 'theme-green' : (staff ? 'theme-navy' : '');
+  var lang = App.getLang();
+  var DRAFT_KEY = 'sogoten2027_ask_draft';
+  var consultId = '';
+  var history = []; // AI に渡す会話（直近6件。仕様書 4-3）
+  var busy = false;
+
+  /* ---------- 文字 ---------- */
+  function t(k) { return I18N.t(lang, k); }
+  function draw(l) {
+    lang = l;
+    I18N.apply(l);
+    var tag = $('whoTag');
+    if (reception || staff) { tag.textContent = t(reception ? 'receptionLabel' : 'staffLabel'); tag.classList.remove('hidden'); }
+    $('back').href = reception ? '../reception/home.html?lang=' + l : App.homeUrl(l, who);
+    var q = $('quick'); q.innerHTML = '';
+    for (var i = 1; i <= 6; i++) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = t('askEx' + i);
+      b.onclick = (function (s) { return function () { setText(s.replace(/^\S+\s/, '')); }; })(t('askEx' + i));
+      q.appendChild(b);
+    }
+    setupVoice();
+  }
+
+  /* ---------- 入力（C2）と例文（C3）：例文は入力欄に入れ、「送る」で送る ---------- */
+  var box = $('text');
+  function setText(s) { box.value = s; onInput(); box.focus(); }
+  function onInput() {
+    var has = !!box.value.trim();
+    $('send').classList.toggle('hidden', !has && !listening);
+    $('send').disabled = !has || busy;
+    box.style.height = 'auto'; box.style.height = Math.min(box.scrollHeight, 120) + 'px';
+    if (!reception) { try { localStorage.setItem(DRAFT_KEY, box.value); } catch (e) {} } // 送れなかったときに戻せるように（V-8）
+  }
+  box.addEventListener('input', onInput);
+  $('send').onclick = function () { send(box.value); };
+  box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(box.value); } });
+
+  /* ---------- 声の入力（C1）：話した言葉が入力欄に入る（V-2・V-3） ---------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = null; var listening = false; var base = '';
+  var VOICE = { ja: 'ja-JP', en: 'en-US', zh: 'zh-CN', ko: 'ko-KR' };
+  function setupVoice() {
+    var mic = $('mic');
+    if (!SR) { mic.disabled = true; mic.title = t('noVoice'); return; }
+    if (rec) { try { rec.abort(); } catch (e) {} }
+    rec = new SR();
+    rec.lang = VOICE[lang] || 'ja-JP';
+    rec.interimResults = true; rec.continuous = true;
+    rec.onresult = function (ev) {
+      var s = '';
+      for (var i = 0; i < ev.results.length; i++) s += ev.results[i][0].transcript;
+      box.value = base + s; onInput();
+    };
+    rec.onerror = function (ev) { if (ev.error !== 'aborted' && ev.error !== 'no-speech') showNotice(t('voiceErr')); stopListen(); };
+    rec.onend = function () { stopListen(); };
+  }
+  function stopListen() {
+    listening = false;
+    $('mic').classList.remove('on');
+    $('mic').innerHTML = '<span class="ring"></span><svg><use href="#mic"/></svg><span>' + esc(t('talk')) + '</span>';
+    $('listen').classList.add('hidden');
+    onInput();
+  }
+  $('mic').onclick = function () {
+    if (!rec) { showNotice(t('noVoice')); return; }
+    if (listening) { try { rec.stop(); } catch (e) {} stopListen(); return; }
+    base = box.value ? box.value + ' ' : '';
+    try { rec.start(); } catch (e) { return; }
+    listening = true; hideNotice();
+    $('mic').classList.add('on');
+    $('mic').innerHTML = '⏹ ' + esc(t('stopTalk'));
+    $('listen').classList.remove('hidden');
+    onInput();
+  };
+
+  /* ---------- 読み上げ（C6） ---------- */
+  function speak(s) {
+    if (!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(s);
+    u.lang = VOICE[lang] || 'ja-JP';
+    speechSynthesis.speak(u);
+  }
+
+  /* ---------- 吹き出し ---------- */
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function now() { var d = new Date(); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function scroll() { var tk = $('talk'); tk.scrollTop = tk.scrollHeight; }
+  function addMine(s) {
+    var d = document.createElement('div'); d.className = 'r';
+    d.innerHTML = '<span class="time">' + now() + '</span><div class="b"></div>';
+    d.querySelector('.b').textContent = s;
+    $('talk').appendChild(d); scroll();
+  }
+  function addAi(s, opt) {
+    opt = opt || {};
+    var d = document.createElement('div'); d.className = 'l';
+    d.innerHTML = '<svg class="av"><use href="#face"/></svg><div><div class="who">' + esc(t('guide')) + '</div><div class="b"></div></div>';
+    var b = d.querySelector('.b');
+    if (opt.wait) b.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+    else {
+      b.textContent = s;
+      if (window.speechSynthesis) {
+        var sp = document.createElement('button'); sp.type = 'button'; sp.className = 'say'; sp.textContent = '🔊 ' + t('sayIt');
+        sp.onclick = function () { speak(s); };
+        b.appendChild(document.createElement('br')); b.appendChild(sp);
+      }
+      if (opt.choices && opt.choices.length) {
+        var cs = document.createElement('div'); cs.className = 'chs';
+        opt.choices.forEach(function (c) { var x = document.createElement('button'); x.type = 'button'; x.textContent = c; x.onclick = function () { setText(c); }; cs.appendChild(x); });
+        b.appendChild(cs);
+      }
+    }
+    $('talk').appendChild(d); scroll();
+    return d;
+  }
+  /* G1-2 AIが案内したブースのカード：出展社名・ブース番号・確認済みは一覧から（A-4、R1-1） */
+  function addCard(res) {
+    if (!res.exhibitors.length && !res.facilities.length) return;
+    var c = document.createElement('div'); c.className = 'card';
+    var h = '';
+    if (res.exhibitors.length) {
+      h += '<div class="hd">📍 ' + esc(t('boothsHead')) + '</div>';
+      res.exhibitors.forEach(function (e, i) {
+        h += '<div class="bo"><span class="n">' + (i + 1) + '</span><div class="t"><div class="nm">' + esc(e.name) + '</div><div class="no">' + esc(t('booth')) + ' <b>' + esc(e.booth) + '</b></div>' + (e.checked ? '<div class="ok">✅ ' + esc(t('checked')) + '</div>' : '') + '</div></div>';
+      });
+    }
+    if (res.facilities.length) {
+      h += '<div class="hd">📍 ' + esc(t('placeHead')) + '</div>';
+      res.facilities.forEach(function (f) { h += '<div class="bo"><div class="t"><div class="nm">' + esc(f.name) + '</div><div class="pl">' + esc(f.place || '') + '</div></div></div>'; });
+    }
+    if (res.exhibitors.some(function (e) { return /^2026-/.test(e.id); })) h += '<div class="note">' + esc(t('askTrialNote')) + '</div>';
+    c.innerHTML = h;
+    $('talk').appendChild(c); scroll();
+  }
+
+  function showNotice(s) { $('notice').textContent = s; $('notice').classList.remove('hidden'); }
+  function hideNotice() { $('notice').classList.add('hidden'); }
+
+  /* ---------- 送る：A03 相談する ---------- */
+  function send(s) {
+    s = String(s || '').trim();
+    if (!s || busy) return;
+    if (listening) { try { rec.stop(); } catch (e) {} stopListen(); }
+    busy = true; hideNotice();
+    $('quickWrap').classList.add('hidden');
+    addMine(s);
+    box.value = ''; onInput();
+    var wait = addAi('', { wait: true });
+    App.post({ action: 'consult', id: who.id, ses: who.sid, pass: who.pass, mode: reception ? 'reception' : '', consultId: consultId, history: history.slice(-6), text: s, lang: lang })
+      .then(function (res) {
+        wait.remove();
+        if (!res || !res.ok) {
+          if (res && res.error === 'pass') { showNotice(t('passExpired')); }
+          else showNotice(t(res && res.error === 'busy' ? 'askBusy' : 'askStopped'));
+          restore(s); return;
+        }
+        history.push({ role: 'user', text: s });
+        history.push({ role: 'ai', text: res.text });
+        history = history.slice(-6);
+        consultId = res.type === 'answer' ? '' : res.consultId; // 答えを出したら1回の相談の終わり（仕様書 5-2）
+        addAi(res.text, { choices: res.choices });
+        if (res.type === 'answer') addCard(res);
+        if (!reception) { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+      })
+      .catch(function () { wait.remove(); showNotice(t('askStopped')); restore(s); })
+      .then(function () { busy = false; onInput(); });
+  }
+  function restore(s) { if (!box.value) { box.value = s; onInput(); } }
+
+  /* ---------- 戻る：A05 相談を終える ---------- */
+  function endConsult() {
+    if (!consultId) return;
+    var body = JSON.stringify({ action: 'endConsult', consultId: consultId });
+    consultId = '';
+    try { navigator.sendBeacon(App.cfg.publicExec, new Blob([body], { type: 'text/plain' })); } catch (e) {}
+  }
+  $('back').addEventListener('click', endConsult);
+  window.addEventListener('pagehide', endConsult);
+
+  /* ---------- はじめ ---------- */
+  App.setupLangSelect($('lang'), lang, draw, who.id);
+  draw(lang);
+  if (!App.configured()) { showNotice(t('noData')); $('mic').disabled = true; box.disabled = true; return; }
+  if (reception && !who.pass) { location.replace('../reception/'); return; }
+  if (!reception) { try { var dr = localStorage.getItem(DRAFT_KEY); if (dr) { box.value = dr; onInput(); } } catch (e) {} }
+  if (!SR) showNotice(t('noVoice'));
+})();
+</script>
+</body>
+</html>
