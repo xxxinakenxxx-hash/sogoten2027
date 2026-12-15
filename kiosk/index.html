@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>総合展2027 AI案内</title>
+<!-- G2-1 会場の大きな画面（工程3。見た目は稲森が決めた案：工程2の相談の画面と同じ色と部品）。
+     横長のモニター向けに 1280×720 の大きさで作り、画面の大きさに合わせて拡大する。
+     文字の入力は置かない（画面設計書 G2-1）。話した内容は端末に残さない（V-8）。セミナー・実演は出さない。 -->
+<style>
+:root{--main:#d8344f;--deep:#a8243b;--pink:#fbeaed;--ink:#2b2b2b;--soft:#6b5b55;--chat:#f3e7df}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--chat)}
+body{font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic","Noto Sans JP","Yu Gothic",sans-serif;color:var(--ink);line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;display:flex;flex-direction:column;background:var(--chat)}
+.av{width:56px;height:56px;flex:none}
+.bt{display:flex;align-items:center;gap:12px;background:#fff;padding:10px 22px;border-bottom:1px solid #e6d9d0;flex:none}
+.bt .nm{flex:1;font-size:26px;font-weight:700}
+.bt select{font-size:20px;font-weight:700;border:none;border-radius:999px;background:var(--pink);color:var(--deep);padding:8px 16px;font-family:inherit}
+.rs{font-size:20px;font-weight:700;border:3px solid var(--main);color:var(--deep);background:#fff;border-radius:999px;padding:6px 18px}
+.notice{flex:none;background:#fff4d6;color:#6b4b00;font-size:22px;font-weight:700;padding:8px 12px;text-align:center}
+.wait{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.wait h1{margin:0;font-size:76px;color:var(--deep);letter-spacing:.04em}
+.wait .sub{font-size:26px;color:var(--soft)}
+.ex{display:grid;grid-template-columns:repeat(3,330px);gap:14px}
+.chip{background:#fff;border:3px solid var(--main);color:var(--deep);border-radius:999px;padding:14px 18px;font-size:22px;font-weight:700;text-align:left}
+.bigmic{display:flex;align-items:center;gap:12px;background:var(--main);color:#fff;border:none;border-radius:999px;padding:18px 54px;font-size:34px;font-weight:700;box-shadow:0 5px 0 var(--deep)}
+.bigmic svg{width:40px;height:40px}
+.bigmic.on{background:#fff;color:var(--deep);border:4px solid var(--main);box-shadow:none}
+.bigmic:disabled{background:#cfc6c1;box-shadow:none;cursor:default}
+.listen{font-size:26px;font-weight:700;color:var(--deep);text-align:center;min-height:36px}
+.convo{flex:1;display:flex;gap:24px;padding:22px 28px;min-height:0}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.left{flex:1.1}.right{flex:1}
+.convo.asking .left{flex:none;width:1000px;margin:0 auto}.convo.asking .right{display:none}
+.mine{align-self:flex-end;background:var(--main);color:#fff;border-radius:26px;padding:14px 24px;font-size:26px;max-width:620px;white-space:pre-wrap}
+.ai{display:flex;gap:12px;align-items:flex-start}
+.convo:not(.asking) .mine{display:none} /* 答えのときは、カードを全部見せるため話した言葉を隠す */
+.left{overflow:hidden}
+.bub{background:#fff;border-radius:26px;padding:16px 22px;font-size:24px;white-space:pre-wrap;word-break:break-word}
+.convo.asking .bub{font-size:28px}
+.chs{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap}
+.chs button{background:#fff;border:3px solid var(--main);color:var(--deep);border-radius:999px;padding:10px 24px;font-size:24px;font-weight:700}
+.dots{display:inline-flex;gap:6px}.dots i{width:12px;height:12px;border-radius:50%;background:#c9b8ae;animation:d 1s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes d{50%{opacity:.3}}
+.card{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card .hd{background:var(--main);color:#fff;font-weight:700;font-size:22px;padding:10px 18px}
+.bo{display:flex;align-items:center;gap:14px;padding:8px 18px;border-bottom:1px solid #f1e6df}
+.bo .n{flex:none;width:46px;height:46px;border-radius:50%;background:var(--main);color:#fff;font-weight:700;font-size:24px;display:flex;align-items:center;justify-content:center}
+.bo .nm{font-weight:700;font-size:23px;line-height:1.25}.bo .no{font-size:19px;line-height:1.25}.bo .no b{font-size:26px;color:var(--deep)}
+.bo .ok{font-size:15px;color:#2f7d5b;font-weight:700}.bo .pl{font-size:19px;color:var(--soft)}
+.card .note{font-size:15px;color:var(--soft);padding:6px 18px 8px}
+.map{background:#fff;border-radius:22px;flex:1;min-height:120px;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:20px;border:3px dashed #e0cfc5;text-align:center;padding:10px}
+.qr{background:#fff;border-radius:22px;padding:14px;display:flex;gap:14px;align-items:center}
+.qr .code{width:170px;height:170px;flex:none}.qr .code svg{width:170px;height:170px;display:block}
+.qr .t{font-size:24px;font-weight:700;color:var(--deep)}
+.foot{flex:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 28px;background:#fff;border-top:1px solid #e6d9d0;font-size:20px;color:var(--soft)}
+.foot .mic2{display:flex;align-items:center;gap:8px;background:var(--main);color:#fff;border:none;border-radius:999px;padding:10px 28px;font-size:24px;font-weight:700;box-shadow:0 4px 0 var(--deep)}
+.foot .mic2 svg{width:28px;height:28px}.foot .mic2.on{background:#fff;color:var(--deep);border:3px solid var(--main);box-shadow:none}
+.foot .mic2:disabled{background:#cfc6c1;box-shadow:none}
+.end{font-size:26px;font-weight:700;background:var(--deep);color:#fff;border:none;border-radius:999px;padding:12px 44px}
+.stop{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.stop h1{font-size:64px;margin:0;color:var(--deep)}
+.stop p{font-size:28px;color:var(--soft);margin:0}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="face" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="32" fill="#ffe9d6"/>
+    <circle cx="32" cy="38" r="20" fill="#ffd9b8"/>
+    <path d="M14 30c0-10 8-16 18-16s18 6 18 16c-6 2-30 2-36 0z" fill="#fff"/>
+    <circle cx="22" cy="18" r="6" fill="#fff"/><circle cx="32" cy="14" r="7" fill="#fff"/><circle cx="42" cy="18" r="6" fill="#fff"/>
+    <circle cx="25" cy="39" r="2.6" fill="#3a2a22"/><circle cx="39" cy="39" r="2.6" fill="#3a2a22"/>
+    <circle cx="21" cy="45" r="3.4" fill="#ff9fae" opacity=".7"/><circle cx="43" cy="45" r="3.4" fill="#ff9fae" opacity=".7"/>
+    <path d="M28 46c2.5 2.5 5.5 2.5 8 0" stroke="#3a2a22" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="micIcon" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+</svg>
+<div id="stage">
+  <div class="bt">
+    <svg class="av"><use href="#face"/></svg>
+    <span class="nm" data-t="kTitle">総合展2027 AI案内</span>
+    <button class="rs hidden" id="reset" type="button">↺ <span data-t="kReset">リセット</span></button>
+    <select id="lang" aria-label="Language"></select>
+  </div>
+  <div class="notice hidden" id="notice"></div>
+
+  <!-- 待っているとき（D2-1） -->
+  <div class="wait" id="wait">
+    <h1 data-t="kWait">話しかけてください</h1>
+    <div class="sub" data-t="kWaitSub"></div>
+    <div class="ex" id="ex"></div>
+    <button class="bigmic" id="mic" type="button"></button>
+    <div class="listen" id="listen"></div>
+  </div>
+
+  <!-- 聞き返し・答え（D2-2） -->
+  <div class="convo hidden" id="convo">
+    <div class="col left" id="left"></div>
+    <div class="col right" id="right">
+      <div class="map" id="map"></div>
+      <div class="qr hidden" id="qr"><div class="code" id="qrCode"></div><div class="t" data-t="kQr"></div></div>
+    </div>
+  </div>
+
+  <!-- 止まったとき（D2-5） -->
+  <div class="stop hidden" id="stop"><h1 data-t="kStop">総合案内へお越しください</h1><p data-t="kStopSub"></p></div>
+
+  <div class="foot hidden" id="foot">
+    <button class="mic2" id="mic2" type="button"></button>
+    <span id="timerNote"></span>
+    <button class="end" id="end" type="button" data-t="kEnd">終わる</button>
+  </div>
+</div>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/i18n.js"></script>
+<script src="../assets/common.js"></script>
+<script src="../assets/vendor/qrcode-generator/qrcode.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var IDLE_MS = 60000; // 60秒だれも話さなければ待ちの表示に戻す（D2-4 ①④）
+  var lang = App.getLang();
+  var consultId = '';
+  var history = [];
+  var answered = false; // 答えを出したか（出したあとに話したら新しい相談。D2-4 ③）
+  var busy = false;
+  var idleTimer = null;
+
+  /* ---------- 大きさ：1280×720 を画面いっぱいに ---------- */
+  function fit() {
+    var s = Math.min(innerWidth / 1280, innerHeight / 720);
+    var st = $('stage');
+    st.style.transform = 'scale(' + s + ')';
+    st.style.left = Math.max(0, (innerWidth - 1280 * s) / 2) + 'px';
+    st.style.top = Math.max(0, (innerHeight - 720 * s) / 2) + 'px';
+  }
+  addEventListener('resize', fit); fit();
+
+  /* ---------- 文字 ---------- */
+  function t(k) { return I18N.t(lang, k); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var EX = ['askEx1', 'askEx2', 'askEx3', 'askEx4', 'askEx5', 'kEx6'];
+  function draw(l) {
+    lang = l;
+    I18N.apply(l);
+    var ex = $('ex'); ex.innerHTML = '';
+    EX.forEach(function (k) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t(k);
+      b.onclick = function () { ask(t(k).replace(/^\S+\s/, '')); }; // 押すとその例文で聞く（C3。G2-1）
+      ex.appendChild(b);
+    });
+    micLabel();
+    $('timerNote').textContent = t(answered ? 'kTimer' : 'kTimerAsk');
+    setupVoice();
+  }
+
+  /* ---------- 声の入力（C1）：押して話し、話し終わったら聞く ---------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var VOICE = { ja: 'ja-JP', en: 'en-US', zh: 'zh-CN', ko: 'ko-KR' };
+  var rec = null; var listening = false; var heard = '';
+  function micLabel() {
+    var on = listening;
+    [$('mic'), $('mic2')].forEach(function (m) {
+      m.classList.toggle('on', on);
+      m.innerHTML = on ? '⏹ ' + esc(t('stopTalk')) : '<svg><use href="#micIcon"/></svg>' + esc(t('kTalk'));
+      m.disabled = !SR;
+    });
+    $('listen').textContent = on ? (heard || t('kListening')) : '';
+  }
+  function setupVoice() {
+    if (!SR) return;
+    if (rec) { try { rec.abort(); } catch (e) {} }
+    rec = new SR();
+    rec.lang = VOICE[lang] || 'ja-JP';
+    rec.interimResults = true; rec.continuous = false;
+    rec.onresult = function (ev) {
+      var s = '';
+      for (var i = 0; i < ev.results.length; i++) s += ev.results[i][0].transcript;
+      heard = s; micLabel(); bump();
+    };
+    rec.onerror = function (ev) { if (ev.error !== 'aborted' && ev.error !== 'no-speech') showNotice(t('voiceErr')); };
+    rec.onend = function () {
+      var s = heard.trim();
+      listening = false; heard = ''; micLabel();
+      if (s) ask(s);
+    };
+  }
+  function micClick() {
+    if (!rec || busy) return;
+    if (listening) { try { rec.stop(); } catch (e) {} return; }
+    heard = '';
+    try { rec.start(); } catch (e) { return; }
+    listening = true; hideNotice(); micLabel(); bump();
+  }
+  $('mic').onclick = micClick; $('mic2').onclick = micClick;
+
+  /* ---------- 表示の切り替え ---------- */
+  function showNotice(s) { $('notice').textContent = s; $('notice').classList.remove('hidden'); }
+  function hideNotice() { $('notice').classList.add('hidden'); }
+  function view(name) {
+    $('wait').classList.toggle('hidden', name !== 'wait');
+    $('convo').classList.toggle('hidden', name !== 'convo');
+    $('stop').classList.toggle('hidden', name !== 'stop');
+    $('foot').classList.toggle('hidden', name !== 'convo');
+    $('reset').classList.toggle('hidden', name === 'wait');
+  }
+
+  /* ---------- 60秒の無言で戻す（D2-4 ①④） ---------- */
+  function bump() {
+    clearTimeout(idleTimer);
+    if (!$('wait').classList.contains('hidden') && !listening) return; // 待っているときは数えない
+    idleTimer = setTimeout(function () { if (!busy && !listening) clearAll(); else bump(); }, IDLE_MS);
+  }
+
+  /* ---------- 会話を消して待ちの表示に戻す（D2-4、R2-1） ---------- */
+  function endConsult() {
+    if (!consultId) return;
+    var body = JSON.stringify({ action: 'endConsult', consultId: consultId });
+    consultId = '';
+    try { navigator.sendBeacon(App.cfg.publicExec, new Blob([body], { type: 'text/plain' })); } catch (e) {}
+  }
+  function clearAll() {
+    clearTimeout(idleTimer);
+    if (listening && rec) { try { rec.abort(); } catch (e) {} listening = false; heard = ''; }
+    endConsult();
+    history = []; answered = false;
+    $('left').innerHTML = ''; $('map').textContent = ''; $('qrCode').innerHTML = ''; $('qr').classList.add('hidden');
+    hideNotice(); micLabel();
+    view('wait');
+  }
+  $('end').onclick = clearAll;    // 「終わる」（D2-4 ②）
+  $('reset').onclick = clearAll;  // リセット（D2-4 ⑤、R2-6）
+
+  /* ---------- 聞く：A03 相談する（D2-2） ---------- */
+  function ask(s) {
+    s = String(s || '').trim();
+    if (!s || busy) return;
+    if (answered) { endConsult(); history = []; answered = false; } // 答えのあとに話したら、前の会話を消してから答える（D2-4 ③）
+    busy = true; hideNotice();
+    view('convo');
+    var left = $('left'); left.innerHTML = '';
+    $('convo').className = 'convo asking';
+    $('qr').classList.add('hidden'); $('qrCode').innerHTML = ''; $('map').textContent = '';
+    var mine = document.createElement('div'); mine.className = 'mine'; mine.textContent = s; left.appendChild(mine);
+    var wait = aiBubble(); wait.querySelector('.bub').innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+    App.post({ action: 'consult', screen: 'big', consultId: consultId, history: history.slice(-6), text: s, lang: lang })
+      .then(function (res) {
+        if (!res || !res.ok) {
+          if (res && res.error === 'busy') { wait.remove(); showNotice(t('askBusy')); if (!history.length) view('wait'); return; }
+          stopped(); return;
+        }
+        history.push({ role: 'user', text: s }); history.push({ role: 'ai', text: res.text }); history = history.slice(-6);
+        consultId = res.type === 'answer' ? '' : res.consultId;
+        wait.remove();
+        var b = aiBubble(); b.querySelector('.bub').textContent = res.text;
+        if (res.choices && res.choices.length) {
+          var cs = document.createElement('div'); cs.className = 'chs';
+          res.choices.forEach(function (c) { var x = document.createElement('button'); x.type = 'button'; x.textContent = c; x.onclick = function () { ask(c); }; cs.appendChild(x); });
+          b.querySelector('.bub').appendChild(cs);
+        }
+        if (res.type === 'answer') showAnswer(res);
+      })
+      .catch(function () { stopped(); })
+      .then(function () { busy = false; $('timerNote').textContent = t(answered ? 'kTimer' : 'kTimerAsk'); bump(); });
+  }
+  function aiBubble() {
+    var d = document.createElement('div'); d.className = 'ai';
+    d.innerHTML = '<svg class="av"><use href="#face"/></svg><div class="bub"></div>';
+    $('left').appendChild(d); return d;
+  }
+  function stopped() { // 答える仕組みが止まったとき（D2-5）
+    endConsult(); history = []; answered = false;
+    view('stop'); bump();
+  }
+
+  /* ---------- 答え：ブース・会場図・QR（D2-2、D2-3） ---------- */
+  function showAnswer(res) {
+    answered = true;
+    if (res.exhibitors.length || res.facilities.length) {
+      $('convo').className = 'convo';
+      var c = document.createElement('div'); c.className = 'card';
+      var h = '';
+      if (res.exhibitors.length) {
+        h += '<div class="hd">📍 ' + esc(t('boothsHead')) + '</div>';
+        res.exhibitors.forEach(function (e, i) {
+          h += '<div class="bo"><span class="n">' + (i + 1) + '</span><div><div class="nm">' + esc(e.name) + '</div><div class="no">' + esc(t('booth')) + ' <b>' + esc(e.booth) + '</b></div>' + (e.checked ? '<div class="ok">✅ ' + esc(t('checked')) + '</div>' : '') + '</div></div>';
+        });
+      }
+      if (res.facilities.length) {
+        h += '<div class="hd">📍 ' + esc(t('placeHead')) + '</div>';
+        res.facilities.forEach(function (f) { h += '<div class="bo"><div><div class="nm">' + esc(f.name) + '</div><div class="pl">' + esc(f.place || '') + '</div></div></div>'; });
+      }
+      if (res.exhibitors.some(function (e) { return /^2026-/.test(e.id); })) h += '<div class="note">' + esc(t('askTrialNote')) + '</div>';
+      c.innerHTML = h; $('left').appendChild(c);
+      // 会場図の印：会場図のデータ（T2）があるときだけ。いまは空のため出せない
+      $('map').textContent = res.exhibitors.some(function (e) { return e.pos; }) ? '' : t('kMapNone');
+    }
+    if (res.exhibitors.length) makeQr(res.exhibitors.map(function (e) { return e.id; })); // 答え（出展社）を出したときに作る
+  }
+  function makeQr(ids) {
+    App.post({ action: 'makeAnswer', exhibitors: ids, lang: lang }).then(function (r) {
+      if (!r || !r.ok || !answered) return;
+      var url = new URL('../answer/?lang=' + lang, location.href).href + '#a=' + r.answerId; // この画面と同じ置き場所の G2-4
+      var q = qrcode(0, 'M'); q.addData(url); q.make();
+      $('qrCode').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+      $('qrCode').setAttribute('data-url', url);
+      $('qr').classList.remove('hidden');
+    }).catch(function () {});
+  }
+
+  /* ---------- はじめ ---------- */
+  App.setupLangSelect($('lang'), lang, function (l) { draw(l); bump(); }, '');
+  draw(lang);
+  view('wait');
+  if (!App.configured()) { showNotice(t('noData')); $('mic').disabled = true; return; }
+  if (!SR) showNotice(t('kNoVoice')); // 声が使えないとき（No.158）
+})();
+</script>
+</body>
+</html>

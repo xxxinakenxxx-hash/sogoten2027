@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>総合展2027 総合案内</title>
+<!-- G2-2 総合案内の画面と G2-3 案内メモ（紙）（工程3。見た目は稲森が決めた案：工程2の相談の画面と同じ形で、色はオレンジ）。
+     スタッフがお客様の代わりに AI に話しかけ、答えを案内メモとして印刷する。
+     セミナー・実演、メモと問い合わせの入口は出さない。話した内容は端末に残さない（V-8）。 -->
+<style>
+:root{--main:#c8642a;--deep:#9a4a1c;--pink:#fbeee4;--ink:#2b2b2b;--soft:#6b5b55;--chat:#f6ece4}
+*{box-sizing:border-box}
+html,body{height:100%;overflow:hidden} /* 「話す」の輪がはみ出して画面が揺れないように */
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic","Noto Sans JP","Yu Gothic",sans-serif;color:var(--ink);background:var(--chat);line-height:1.55;display:flex;flex-direction:column;height:100dvh}
+button{font-family:inherit;cursor:pointer}
+.top{background:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #e6d9d0;flex:none}
+.top .bk{font-size:30px;color:var(--deep);line-height:1;width:32px;text-decoration:none;text-align:center}
+.top .av{width:38px;height:38px}
+.top .nm{flex:1;font-weight:700;font-size:18px}
+.top .who{font-size:12px;font-weight:700;border-radius:4px;padding:1px 7px;margin-left:6px;background:var(--main);color:#fff;vertical-align:middle}
+.top select{background:var(--pink);color:var(--deep);border:none;border-radius:999px;padding:5px 10px;font-size:14px;font-weight:700;font-family:inherit}
+.notice{flex:none;background:#fff4d6;color:#6b4b00;font-size:15px;font-weight:700;padding:8px 12px;text-align:center}
+.talk{flex:1;overflow:auto;padding:10px 10px 4px;font-size:18px}
+.day{text-align:center;margin:2px 0 8px}
+.day span{background:rgba(0,0,0,.18);color:#fff;font-size:12.5px;border-radius:999px;padding:2px 10px}
+.l{display:flex;gap:6px;align-items:flex-start;margin:8px 0}
+.l .av{flex:none;width:40px;height:40px}
+.l .who{font-size:12.5px;color:var(--soft);margin:0 0 2px 4px}
+.l .b{background:#fff;border-radius:18px;padding:9px 13px;max-width:min(78vw,420px);white-space:pre-wrap;word-break:break-word}
+.say{display:inline-flex;align-items:center;gap:4px;margin-top:6px;background:var(--pink);color:var(--deep);border:none;border-radius:999px;padding:3px 12px;font-size:15px;font-weight:700}
+.chs{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.chs button{background:#fff;border:2px solid var(--main);color:var(--deep);border-radius:999px;padding:6px 12px;font-size:16px;font-weight:700;text-align:left}
+.r{display:flex;justify-content:flex-end;align-items:flex-end;gap:4px;margin:8px 0}
+.r .b{background:var(--main);color:#fff;border-radius:18px;padding:9px 13px;max-width:min(78vw,420px);white-space:pre-wrap;word-break:break-word}
+.time{font-size:11px;color:#8a7a72}
+.dots{display:inline-flex;gap:4px}.dots i{width:8px;height:8px;border-radius:50%;background:#c9b8ae;animation:d 1s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes d{50%{opacity:.3}}
+.safe{text-align:center;font-size:13.5px;color:var(--soft);margin:2px 0 6px}
+.quick-h{flex:none;font-size:13px;color:var(--soft);padding:4px 12px 0}
+.quick{flex:none;display:flex;flex-direction:column;gap:6px;padding:8px 10px 6px;max-height:42vh;overflow:auto}
+.chip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--main);color:var(--deep);border-radius:999px;padding:7px 14px;font-size:16.5px;font-weight:700;text-align:left}
+.listen{flex:none;background:#fff;text-align:center;font-weight:700;color:var(--deep);font-size:16px;padding:6px 0 0;display:flex;justify-content:center;gap:8px;align-items:center}
+.wave{display:flex;gap:3px;align-items:center;height:22px}
+.wave i{display:block;width:4px;border-radius:2px;background:var(--main);animation:w 1s ease-in-out infinite}
+.wave i:nth-child(1){height:8px}.wave i:nth-child(2){height:18px;animation-delay:.15s}.wave i:nth-child(3){height:12px;animation-delay:.3s}.wave i:nth-child(4){height:20px;animation-delay:.45s}
+@keyframes w{50%{transform:scaleY(.35)}}
+.inbar{flex:none;background:#fff;border-top:1px solid #e6d9d0;padding:10px 16px calc(12px + env(safe-area-inset-bottom)) 8px;display:flex;align-items:flex-end;gap:8px}
+.inbar textarea{flex:1;min-height:52px;max-height:120px;border-radius:24px;background:#f4eee9;border:2px solid transparent;padding:12px 16px;font-size:17px;font-family:inherit;resize:none;color:var(--ink)}
+.inbar textarea:focus{outline:none;background:#fff;border-color:var(--main)}
+.mic{flex:none;min-width:112px;height:58px;border-radius:999px;gap:4px;font-size:19px;font-weight:700;border:none;background:var(--main);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 var(--deep);position:relative;padding:0 14px}
+.mic svg{width:26px;height:26px}
+.mic.on{background:#fff;color:var(--deep);border:3px solid var(--main);box-shadow:none;font-size:18px}
+.mic .ring{position:absolute;inset:-7px;border-radius:999px;border:3px solid var(--main);animation:r 1.4s ease-out infinite;pointer-events:none}
+.mic:disabled{background:#cfc6c1;box-shadow:none}
+.mic:disabled .ring{display:none}
+@keyframes r{from{transform:scale(.95);opacity:.7}to{transform:scale(1.08);opacity:0}}
+.send{flex:none;width:58px;height:58px;border-radius:50%;border:none;background:var(--deep);color:#fff;font-weight:700;font-size:16px}
+.send:disabled{opacity:.4}
+.card{background:#fff;border-radius:18px;overflow:hidden;margin:6px 0 6px 46px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card .hd{background:var(--main);color:#fff;font-weight:700;font-size:16px;padding:7px 12px}
+.bo{display:flex;align-items:center;gap:9px;padding:9px 12px;border-bottom:1px solid #f1e6df}
+.bo .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--main);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center}
+.bo .t{flex:1;line-height:1.3}
+.bo .nm{font-weight:700;font-size:17px}
+.bo .no{font-size:15px}.bo .no b{font-size:18px;color:var(--deep)}
+.bo .ok{font-size:12.5px;color:#2f7d5b;font-weight:700}
+.bo .pl{font-size:14.5px;color:var(--soft)}
+.card .note{font-size:12.5px;color:var(--soft);padding:6px 12px 8px}
+.hidden{display:none!important}
+.talk{max-width:960px;width:100%;margin:0 auto}
+.quick{max-width:960px;width:100%;margin:0 auto}
+.quick-h{max-width:960px;width:100%;margin:0 auto}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tb{border:2px solid var(--main);background:#fff;color:var(--deep);border-radius:999px;padding:5px 12px;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;font-family:inherit}
+.tb.pr{background:var(--main);color:#fff}
+.inbar{justify-content:center}
+.inbar textarea{max-width:760px}
+#memo{display:none}
+@page{size:A4 portrait;margin:14mm}
+@media print{
+  html,body{height:auto!important;overflow:visible!important;display:block!important;background:#fff!important}
+  body>*:not(#memo){display:none!important}
+  #memo{display:block!important;color:#222;font-family:"Noto Sans JP","Yu Gothic",sans-serif}
+  #memo h2{margin:0 0 4px;font-size:24pt}
+  #memo .d{color:#555;font-size:11pt;margin-bottom:14pt}
+  #memo table{width:100%;border-collapse:collapse;font-size:17pt}
+  #memo td{border-bottom:1px solid #bbb;padding:9pt 4pt}
+  #memo td.b{font-size:24pt;font-weight:700;width:30mm}
+  #memo .m{margin-top:16pt;height:120mm;border:2px dashed #aaa;display:flex;align-items:center;justify-content:center;color:#777;font-size:13pt;text-align:center;padding:8pt}
+  #memo .f{margin-top:12pt;font-size:10pt;color:#555}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="face" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="32" fill="#ffe9d6"/>
+    <circle cx="32" cy="38" r="20" fill="#ffd9b8"/>
+    <path d="M14 30c0-10 8-16 18-16s18 6 18 16c-6 2-30 2-36 0z" fill="#fff"/>
+    <circle cx="22" cy="18" r="6" fill="#fff"/><circle cx="32" cy="14" r="7" fill="#fff"/><circle cx="42" cy="18" r="6" fill="#fff"/>
+    <circle cx="25" cy="39" r="2.6" fill="#3a2a22"/><circle cx="39" cy="39" r="2.6" fill="#3a2a22"/>
+    <circle cx="21" cy="45" r="3.4" fill="#ff9fae" opacity=".7"/><circle cx="43" cy="45" r="3.4" fill="#ff9fae" opacity=".7"/>
+    <path d="M28 46c2.5 2.5 5.5 2.5 8 0" stroke="#3a2a22" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="micIcon" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="top">
+  <svg class="av"><use href="#face"/></svg>
+  <span class="nm"><span data-t="askTitle">AIに相談</span><span class="who" data-t="deskTag">総合案内</span></span>
+  <span class="tools">
+    <a class="tb" id="search" href="#">🔍 <span data-t="dSearch">ブースを探す</span></a>
+    <a class="tb" id="mapLink" href="#">🗺 <span data-t="dMap">地図</span></a>
+    <button class="tb pr" id="print" type="button">🖨 <span data-t="dPrint">印刷</span></button>
+    <button class="tb" id="end" type="button" data-t="dEnd">終わる</button>
+  </span>
+  <select id="lang" aria-label="Language"></select>
+</div>
+<div class="notice hidden" id="notice"></div>
+<div class="talk" id="talk">
+  <div class="day"><span data-t="today">今日</span></div>
+  <div class="l"><svg class="av"><use href="#face"/></svg><div><div class="who" data-t="guide">案内係</div><div class="b" data-t="askHello"></div></div></div>
+</div>
+<div id="quickWrap">
+  <div class="quick-h" data-t="quickHead">👇 近いものを押してもOK</div>
+  <div class="quick" id="quick"></div>
+</div>
+<div class="listen hidden" id="listen"><span class="wave"><i></i><i></i><i></i><i></i></span><span data-t="listening">聞いています… 終わったら ⏹ を押す</span></div>
+<div class="inbar">
+  <textarea id="text" rows="1" data-tp="inputPh" placeholder="メッセージを入力"></textarea>
+  <button class="mic" id="mic" type="button"><span class="ring"></span><svg><use href="#micIcon"/></svg><span data-t="talk">話す</span></button>
+  <button class="send hidden" id="send" type="button" data-t="send">送る</button>
+</div>
+
+<!-- G2-3 案内メモ（印刷のときだけ出す。A4縦。出展社名・ブース番号・会場図の印） -->
+<div id="memo"></div>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/i18n.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var lang = App.getLang();
+  var consultId = '';
+  var history = [];
+  var busy = false;
+  var lastAnswer = null; // 印刷する答え（最後に出たブースのカード）
+
+  function t(k) { return I18N.t(lang, k); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var EX = ['askEx1', 'askEx2', 'askEx3', 'askEx4', 'askEx5', 'kEx6'];
+  function draw(l) {
+    lang = l;
+    I18N.apply(l);
+    // ブースを探す（G6-1）と地図（G6-2）への入口。画面は工程6で作る
+    $('search').href = '../search/?from=desk&lang=' + l;
+    $('mapLink').href = '../map/?from=desk&lang=' + l;
+    var q = $('quick'); q.innerHTML = '';
+    EX.forEach(function (k) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t(k);
+      b.onclick = function () { setText(t(k).replace(/^\S+\s/, '')); };
+      q.appendChild(b);
+    });
+    setupVoice();
+  }
+
+  /* ---------- 入力（C2）と例文（C3） ---------- */
+  var box = $('text');
+  function setText(s) { box.value = s; onInput(); box.focus(); }
+  function onInput() {
+    var has = !!box.value.trim();
+    $('send').classList.toggle('hidden', !has && !listening);
+    $('send').disabled = !has || busy;
+    box.style.height = 'auto'; box.style.height = Math.min(box.scrollHeight, 120) + 'px';
+  }
+  box.addEventListener('input', onInput);
+  $('send').onclick = function () { send(box.value); };
+  box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(box.value); } });
+
+  /* ---------- 声の入力（C1） ---------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = null; var listening = false; var base = '';
+  var VOICE = { ja: 'ja-JP', en: 'en-US', zh: 'zh-CN', ko: 'ko-KR' };
+  function setupVoice() {
+    var mic = $('mic');
+    if (!SR) { mic.disabled = true; mic.title = t('noVoice'); return; }
+    if (rec) { try { rec.abort(); } catch (e) {} }
+    rec = new SR();
+    rec.lang = VOICE[lang] || 'ja-JP';
+    rec.interimResults = true; rec.continuous = true;
+    rec.onresult = function (ev) {
+      var s = '';
+      for (var i = 0; i < ev.results.length; i++) s += ev.results[i][0].transcript;
+      box.value = base + s; onInput();
+    };
+    rec.onerror = function (ev) { if (ev.error !== 'aborted' && ev.error !== 'no-speech') showNotice(t('voiceErr')); stopListen(); };
+    rec.onend = function () { stopListen(); };
+  }
+  function stopListen() {
+    listening = false;
+    $('mic').classList.remove('on');
+    $('mic').innerHTML = '<span class="ring"></span><svg><use href="#micIcon"/></svg><span>' + esc(t('talk')) + '</span>';
+    $('listen').classList.add('hidden');
+    onInput();
+  }
+  $('mic').onclick = function () {
+    if (!rec) { showNotice(t('noVoice')); return; }
+    if (listening) { try { rec.stop(); } catch (e) {} stopListen(); return; }
+    base = box.value ? box.value + ' ' : '';
+    try { rec.start(); } catch (e) { return; }
+    listening = true; hideNotice();
+    $('mic').classList.add('on');
+    $('mic').innerHTML = '⏹ ' + esc(t('stopTalk'));
+    $('listen').classList.remove('hidden');
+    onInput();
+  };
+
+  /* ---------- 読み上げ（C6）：2026年と同じスマホ・パソコンの声 ---------- */
+  function speak(s) {
+    if (!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(s);
+    u.lang = VOICE[lang] || 'ja-JP';
+    speechSynthesis.speak(u);
+  }
+
+  /* ---------- 吹き出しとカード ---------- */
+  function now() { var d = new Date(); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function scroll() { var tk = $('talk'); tk.scrollTop = tk.scrollHeight; }
+  function addMine(s) {
+    var d = document.createElement('div'); d.className = 'r';
+    d.innerHTML = '<span class="time">' + now() + '</span><div class="b"></div>';
+    d.querySelector('.b').textContent = s;
+    $('talk').appendChild(d); scroll();
+  }
+  function addAi(s, opt) {
+    opt = opt || {};
+    var d = document.createElement('div'); d.className = 'l';
+    d.innerHTML = '<svg class="av"><use href="#face"/></svg><div><div class="who">' + esc(t('guide')) + '</div><div class="b"></div></div>';
+    var b = d.querySelector('.b');
+    if (opt.wait) b.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+    else {
+      b.textContent = s;
+      if (window.speechSynthesis) {
+        var sp = document.createElement('button'); sp.type = 'button'; sp.className = 'say'; sp.textContent = '🔊 ' + t('sayIt');
+        sp.onclick = function () { speak(s); };
+        b.appendChild(document.createElement('br')); b.appendChild(sp);
+      }
+      if (opt.choices && opt.choices.length) {
+        var cs = document.createElement('div'); cs.className = 'chs';
+        opt.choices.forEach(function (c) { var x = document.createElement('button'); x.type = 'button'; x.textContent = c; x.onclick = function () { setText(c); }; cs.appendChild(x); });
+        b.appendChild(cs);
+      }
+    }
+    $('talk').appendChild(d); scroll();
+    return d;
+  }
+  function addCard(res) {
+    if (!res.exhibitors.length && !res.facilities.length) return;
+    var c = document.createElement('div'); c.className = 'card';
+    var h = '';
+    if (res.exhibitors.length) {
+      h += '<div class="hd">📍 ' + esc(t('boothsHead')) + '</div>';
+      res.exhibitors.forEach(function (e, i) {
+        h += '<div class="bo"><span class="n">' + (i + 1) + '</span><div class="t"><div class="nm">' + esc(e.name) + '</div><div class="no">' + esc(t('booth')) + ' <b>' + esc(e.booth) + '</b></div>' + (e.checked ? '<div class="ok">✅ ' + esc(t('checked')) + '</div>' : '') + '</div></div>';
+      });
+    }
+    if (res.facilities.length) {
+      h += '<div class="hd">📍 ' + esc(t('placeHead')) + '</div>';
+      res.facilities.forEach(function (f) { h += '<div class="bo"><div class="t"><div class="nm">' + esc(f.name) + '</div><div class="pl">' + esc(f.place || '') + '</div></div></div>'; });
+    }
+    if (res.exhibitors.some(function (e) { return /^2026-/.test(e.id); })) h += '<div class="note">' + esc(t('askTrialNote')) + '</div>';
+    c.innerHTML = h;
+    $('talk').appendChild(c); scroll();
+  }
+  function showNotice(s) { $('notice').textContent = s; $('notice').classList.remove('hidden'); }
+  function hideNotice() { $('notice').classList.add('hidden'); }
+
+  /* ---------- 送る：A03 相談する ---------- */
+  function send(s) {
+    s = String(s || '').trim();
+    if (!s || busy) return;
+    if (listening) { try { rec.stop(); } catch (e) {} stopListen(); }
+    busy = true; hideNotice();
+    $('quickWrap').classList.add('hidden');
+    addMine(s);
+    box.value = ''; onInput();
+    var wait = addAi('', { wait: true });
+    App.post({ action: 'consult', screen: 'desk', consultId: consultId, history: history.slice(-6), text: s, lang: lang })
+      .then(function (res) {
+        wait.remove();
+        if (!res || !res.ok) { showNotice(t(res && res.error === 'busy' ? 'askBusy' : 'askStopped')); if (!box.value) { box.value = s; onInput(); } return; }
+        history.push({ role: 'user', text: s }); history.push({ role: 'ai', text: res.text }); history = history.slice(-6);
+        consultId = res.type === 'answer' ? '' : res.consultId;
+        addAi(res.text, { choices: res.choices });
+        if (res.type === 'answer') { addCard(res); if (res.exhibitors.length) lastAnswer = res; }
+      })
+      .catch(function () { wait.remove(); showNotice(t('askStopped')); if (!box.value) { box.value = s; onInput(); } })
+      .then(function () { busy = false; onInput(); });
+  }
+
+  /* ---------- 印刷：G2-3 案内メモ（D2-6）。印刷済みの記録は残さない。何度でも押せる ---------- */
+  function buildMemo() {
+    var d = new Date();
+    var day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var h = '<h2>' + esc(t('memoTitle')) + '</h2><div class="d">' + day + '　' + esc(t('memoPlace')) + '</div><table>';
+    lastAnswer.exhibitors.forEach(function (e) { h += '<tr><td class="b">' + esc(e.booth) + '</td><td>' + esc(e.name) + '</td></tr>'; });
+    h += '</table>';
+    // 会場図の印：会場図のデータ（T2）があるときだけ。いまは空のため出せない
+    if (!lastAnswer.exhibitors.some(function (e) { return e.pos; })) h += '<div class="m">' + esc(t('kMapNone')) + '</div>';
+    h += '<div class="f">' + esc(t('memoFoot')) + '</div>';
+    $('memo').innerHTML = h;
+  }
+  $('print').onclick = function () {
+    if (!lastAnswer) { showNotice(t('dNothing')); return; }
+    hideNotice(); buildMemo(); window.print();
+  };
+
+  /* ---------- 終わる：画面の会話・入力・答えを消す（D2-7） ---------- */
+  function endConsult() {
+    if (!consultId) return;
+    var body = JSON.stringify({ action: 'endConsult', consultId: consultId });
+    consultId = '';
+    try { navigator.sendBeacon(App.cfg.publicExec, new Blob([body], { type: 'text/plain' })); } catch (e) {}
+  }
+  $('end').onclick = function () {
+    if (listening) { try { rec.abort(); } catch (e) {} stopListen(); }
+    endConsult();
+    history = []; lastAnswer = null; $('memo').innerHTML = '';
+    var tk = $('talk'); while (tk.children.length > 2) tk.removeChild(tk.lastChild); // あいさつだけ残す
+    box.value = ''; onInput(); hideNotice();
+    $('quickWrap').classList.remove('hidden');
+    if (window.speechSynthesis) speechSynthesis.cancel();
+  };
+  window.addEventListener('pagehide', endConsult);
+
+  /* ---------- はじめ ---------- */
+  App.setupLangSelect($('lang'), lang, draw, '');
+  draw(lang);
+  if (!App.configured()) { showNotice(t('noData')); $('mic').disabled = true; box.disabled = true; return; }
+  if (!SR) showNotice(t('noVoice'));
+})();
+</script>
+</body>
+</html>

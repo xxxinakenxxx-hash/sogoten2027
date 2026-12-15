@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>総合展2027 AIがご案内したブース</title>
+<!-- G2-4 移した答えの画面（工程3）。会場の大きな画面（G2-1）のQRで開く。
+     QRに入っている答えIDで A06 を呼び、出展社名・ブース番号・会場図の印を出す。押せるものはない。個人の情報は出さない。 -->
+<style>
+:root{--main:#d8344f;--deep:#a8243b;--pink:#fbeaed;--ink:#2b2b2b;--soft:#6b5b55;--chat:#f3e7df}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic","Noto Sans JP","Yu Gothic",sans-serif;color:var(--ink);background:var(--chat);line-height:1.55;min-height:100dvh}
+.top{background:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #e6d9d0;font-weight:700;font-size:18px}
+.top .av{width:36px;height:36px;flex:none}
+.body{padding:12px;display:flex;flex-direction:column;gap:12px;max-width:560px;margin:0 auto}
+.msg{background:#fff;border-radius:18px;padding:16px;font-size:17px;text-align:center;color:var(--soft)}
+.card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card .hd{background:var(--main);color:#fff;font-weight:700;font-size:16px;padding:7px 12px}
+.bo{display:flex;align-items:center;gap:9px;padding:9px 12px;border-bottom:1px solid #f1e6df}
+.bo .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--main);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center}
+.bo .nm{font-weight:700;font-size:17px;line-height:1.3}.bo .no{font-size:15px}.bo .no b{font-size:18px;color:var(--deep)}
+.bo .ok{font-size:12.5px;color:#2f7d5b;font-weight:700}
+.card .note{font-size:12.5px;color:var(--soft);padding:6px 12px 8px}
+.map{background:#fff;border-radius:18px;min-height:160px;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:15px;border:3px dashed #e0cfc5;text-align:center;padding:10px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="face" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="32" fill="#ffe9d6"/>
+    <circle cx="32" cy="38" r="20" fill="#ffd9b8"/>
+    <path d="M14 30c0-10 8-16 18-16s18 6 18 16c-6 2-30 2-36 0z" fill="#fff"/>
+    <circle cx="22" cy="18" r="6" fill="#fff"/><circle cx="32" cy="14" r="7" fill="#fff"/><circle cx="42" cy="18" r="6" fill="#fff"/>
+    <circle cx="25" cy="39" r="2.6" fill="#3a2a22"/><circle cx="39" cy="39" r="2.6" fill="#3a2a22"/>
+    <circle cx="21" cy="45" r="3.4" fill="#ff9fae" opacity=".7"/><circle cx="43" cy="45" r="3.4" fill="#ff9fae" opacity=".7"/>
+    <path d="M28 46c2.5 2.5 5.5 2.5 8 0" stroke="#3a2a22" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  </symbol>
+</svg>
+<div class="top"><svg class="av"><use href="#face"/></svg><span data-t="ansTitle">AIがご案内したブース</span></div>
+<div class="body">
+  <div class="msg" id="msg" data-t="loading">読み込んでいます…</div>
+  <div class="card hidden" id="card"></div>
+  <div class="map hidden" id="map"></div>
+</div>
+<script src="../assets/config.js"></script>
+<script src="../assets/i18n.js"></script>
+<script src="../assets/common.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var lang = App.getLang();
+  function t(k) { return I18N.t(lang, k); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  I18N.apply(lang);
+  function say(k) { $('msg').textContent = t(k); $('msg').classList.remove('hidden'); }
+  var id = App.hashParams().get('a') || '';
+  if (!App.configured()) { say('noData'); return; }
+  if (!id) { say('ansNone'); return; }
+  App.post({ action: 'openAnswer', answerId: id, lang: lang }).then(function (res) {
+    if (!res || !res.ok) { say(res && res.error === 'expired' ? 'ansExpired' : res && res.error === 'none' ? 'ansNone' : 'ansStopped'); return; }
+    var h = '<div class="hd">📍 ' + esc(t('boothsHead')) + '</div>';
+    res.exhibitors.forEach(function (e, i) {
+      h += '<div class="bo"><span class="n">' + (i + 1) + '</span><div><div class="nm">' + esc(e.name) + '</div><div class="no">' + esc(t('booth')) + ' <b>' + esc(e.booth) + '</b></div>' + (e.checked ? '<div class="ok">✅ ' + esc(t('checked')) + '</div>' : '') + '</div></div>';
+    });
+    if (res.exhibitors.some(function (e) { return /^2026-/.test(e.id); })) h += '<div class="note">' + esc(t('askTrialNote')) + '</div>';
+    $('card').innerHTML = h; $('card').classList.remove('hidden');
+    // 会場図の印：会場図のデータ（T2）があるときだけ。いまは空のため出せない
+    if (!res.exhibitors.some(function (e) { return e.pos; })) { $('map').textContent = t('kMapNone'); $('map').classList.remove('hidden'); }
+    $('msg').classList.add('hidden');
+  }).catch(function () { say('ansStopped'); });
+})();
+</script>
+</body>
+</html>
