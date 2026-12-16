@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>工程6 見た目の案（仮）</title>
+<!-- 仮の見た目の案。出展社・ブース・会場図・メモは全部つくりもの。どこにも送らない。決まったら消す。 -->
+<style>
+:root{--main:#d8344f;--deep:#a8243b;--pink:#fbeaed;--ink:#2b2b2b;--soft:#6b5b55;--chat:#f3e7df}
+.navy{--main:#1f3a68;--deep:#16294a;--pink:#e6ecf5;--chat:#e9edf3}
+.orange{--main:#c8642a;--deep:#9a4a1c;--pink:#fbeee4;--chat:#f6ece4}
+.green{--main:#1d6b4f;--deep:#14503a;--pink:#e3f1eb;--chat:#e7f0eb}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic","Noto Sans JP","Yu Gothic",sans-serif;color:var(--ink);background:#d9d4d0;line-height:1.5}
+button,select,input,textarea{font-family:inherit}button,select{cursor:pointer}
+.ctl{background:#333;color:#fff;padding:10px 14px;font-size:14px}
+.ctl .in{max-width:980px;margin:0 auto;display:grid;gap:8px}
+.ctl .g{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ctl .g b{width:64px}
+.ctl button{border:none;border-radius:999px;padding:6px 13px;font-size:14px;font-weight:700;background:#5a5a5a;color:#fff}
+.ctl button.on{background:#fff;color:#222}.ctl p{margin:0;color:#ffe9a8}
+.phone{width:min(390px,100%);height:780px;margin:16px auto 40px;background:var(--chat);display:flex;flex-direction:column;overflow:hidden;border-radius:22px;box-shadow:0 4px 20px rgba(0,0,0,.3);position:relative}
+.top{background:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #e6d9d0;flex:none}
+.bk{font-size:30px;color:var(--deep);line-height:1;width:36px;height:40px;border:none;background:none;padding:0}
+.av{width:38px;height:38px;flex:none}
+.nm{flex:1;font-weight:700;font-size:18px;line-height:1.25}
+.who{display:inline-block;font-size:12px;border-radius:4px;padding:1px 7px;background:var(--main);color:#fff}
+.top select{background:var(--pink);color:var(--deep);border:none;border-radius:999px;padding:7px 8px;font-size:14px;font-weight:700;max-width:96px}
+#main{flex:1;min-height:0;display:flex;flex-direction:column}
+.list{flex:1;overflow:auto;padding:10px 10px 20px;min-height:0}
+.l{display:flex;gap:6px;align-items:flex-start;margin:2px 0 10px}
+.l .b{background:#fff;border-radius:18px;padding:9px 13px;font-size:17px}
+.r{display:flex;justify-content:flex-end;margin:8px 0}
+.r .b{background:var(--main);color:#fff;border-radius:18px;padding:9px 13px;max-width:300px;font-size:17px;overflow-wrap:anywhere}
+.safe{text-align:center;font-size:13.5px;color:var(--soft);margin:4px 0 8px}
+.card{background:#fff;border-radius:18px;padding:12px 14px;margin:0 0 10px;box-shadow:0 1px 4px rgba(0,0,0,.08);overflow-wrap:anywhere}
+.card h3{margin:0 0 6px;font-size:17px}
+.ex{display:flex;width:100%;align-items:center;gap:10px;border:none;background:none;padding:0;text-align:left;color:var(--ink)}
+.no{flex:none;min-width:58px;text-align:center;background:var(--main);color:#fff;border-radius:10px;font-weight:700;font-size:18px;padding:5px 8px}
+.no.f{background:#fff;color:var(--deep);border:2px solid var(--main);font-size:15px}
+.ex .t{flex:1;font-weight:700;font-size:17px;line-height:1.35}.ex .ar{color:var(--deep);font-size:24px}
+.ok{display:inline-block;font-size:13px;color:#226b4b;font-weight:700}
+.sub{font-size:14.5px;color:var(--soft);font-weight:400}
+.memo{font-size:17px;margin:8px 0;white-space:pre-wrap}
+.tm{font-size:13px;color:var(--soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.bt{border:2px solid var(--main);background:#fff;color:var(--deep);border-radius:999px;padding:8px 12px;font-size:16px;font-weight:700}
+.bt.p{background:var(--main);color:#fff}
+.go{display:block;width:100%;margin-top:10px;border:none;border-radius:999px;background:var(--main);color:#fff;font-size:18px;font-weight:700;padding:12px;box-shadow:0 3px 0 var(--deep)}
+.go.w{background:#fff;color:var(--deep);border:2px solid var(--main);box-shadow:none}
+.msg{background:#fff4d6;color:#6b4b00;font-size:16px;font-weight:700;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.done{background:#e3f1eb;color:#14503a}
+.inbar{flex:none;background:#fff;border-top:1px solid #e6d9d0;padding:8px 12px 12px}
+.st{font-size:14px;font-weight:700;color:var(--deep);text-align:center;min-height:21px;margin-bottom:4px}
+.line{display:flex;align-items:flex-end;gap:8px}
+textarea,input[type=text],input[type=tel]{width:100%;border:2px solid #e6d9d0;background:#fff;border-radius:16px;padding:10px 13px;font-size:17px;color:var(--ink);resize:none}
+textarea:focus,input:focus{outline:none;border-color:var(--main)}
+.mic{flex:none;width:104px;height:54px;border-radius:999px;font-size:18px;font-weight:700;border:none;background:var(--main);color:#fff;box-shadow:0 3px 0 var(--deep)}
+.mic.on{background:#fff;color:var(--deep);border:3px solid var(--main);box-shadow:0 0 0 5px var(--pink)}
+.mic:disabled{background:#cfc6c1;box-shadow:none}
+.send{flex:none;width:58px;height:54px;border-radius:999px;border:none;background:var(--deep);color:#fff;font-weight:700;font-size:16px}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.cats button{background:#fff;border:2px solid var(--main);color:var(--deep);border-radius:14px;padding:8px 6px;font-size:15px;font-weight:700;line-height:1.3;min-height:48px}
+.hd{font-size:15px;font-weight:700;color:var(--soft);margin:12px 2px 6px}
+.mapw{flex:1;min-height:0;position:relative;margin:8px;background:#fff;border-radius:16px;overflow:hidden}
+.mapw svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none}
+.zm{position:absolute;right:10px;bottom:10px;display:grid;gap:7px}
+.zm button{width:46px;height:46px;border-radius:50%;border:none;background:#fff;color:var(--deep);font-size:22px;font-weight:700;box-shadow:0 1px 6px rgba(0,0,0,.35);padding:0}
+.zm button:last-child{font-size:13px}
+.foot{flex:none;background:#fff;border-top:1px solid #e6d9d0;padding:10px 12px 12px}
+.foot b{font-size:15px}
+.q{font-size:17px;font-weight:700;margin-bottom:8px}
+.stars{display:flex;gap:5px}
+.stars button{flex:1;border:2px solid #e6d9d0;background:#fff;border-radius:14px;padding:6px 0;font-size:25px;line-height:1.2}
+.stars button.on{border-color:var(--main);background:var(--pink)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:3px}
+.tag{display:inline-block;background:var(--pink);color:var(--deep);border:none;border-radius:999px;padding:6px 12px;font-size:15px;font-weight:700;margin:0 6px 6px 0}
+.cand{display:block;width:100%;text-align:left;border:none;border-bottom:1px solid #eee;background:#fff;padding:9px 6px;font-size:16px}
+.f{display:block;margin:10px 0 0;font-size:15px;font-weight:700}
+.f i{font-style:normal;font-size:12px;color:#fff;background:var(--main);border-radius:4px;padding:0 6px;margin-left:5px}.f i.n{background:#8a7a72}
+.ck{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-size:15px}.ck input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--main)}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+.sheet .bx{background:#fff;border-radius:22px 22px 0 0;padding:16px;width:100%;max-height:92%;overflow:auto}
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.ov .bx{background:#fff;border-radius:18px;padding:20px;text-align:center;font-size:17px;width:100%}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="face" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#ffe9d6"/><circle cx="32" cy="38" r="20" fill="#ffd9b8"/><path d="M14 30c0-10 8-16 18-16s18 6 18 16c-6 2-30 2-36 0z" fill="#fff"/><circle cx="22" cy="18" r="6" fill="#fff"/><circle cx="32" cy="14" r="7" fill="#fff"/><circle cx="42" cy="18" r="6" fill="#fff"/><circle cx="25" cy="39" r="2.6" fill="#3a2a22"/><circle cx="39" cy="39" r="2.6" fill="#3a2a22"/><circle cx="21" cy="45" r="3.4" fill="#ff9fae" opacity=".7"/><circle cx="43" cy="45" r="3.4" fill="#ff9fae" opacity=".7"/><path d="M28 46c2.5 2.5 5.5 2.5 8 0" stroke="#3a2a22" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol></svg>
+<div class="ctl"><div class="in">
+  <p>見た目の案です。出展社・ブース番号・会場図・メモは全部つくりもので、どこにも送りません。この黒い帯は本物の画面には出ません。</p>
+  <div class="g" data-k="scr"><b>画面</b><button data-v="memo">メモを残す</button><button data-v="memos">メモの一覧</button><button data-v="search">ブースを探す</button><button data-v="map">地図</button><button data-v="booth">ブースのカード</button><button data-v="survey">帰りのアンケート</button></div>
+  <div class="g" data-k="who"><b>見る人</b><button data-v="visitor">お客様</button><button data-v="session">QRを読んでいない人</button><button data-v="staff">営業</button><button data-v="reception">受付</button><button data-v="desk">総合案内</button></div>
+  <div class="g" data-k="sys"><b>様子</b><button data-v="ok">ふつう</button><button data-v="nomic">マイクが使えない</button><button data-v="noai">AIが止まった</button><button data-v="fail">送れなかった</button><button data-v="nomap">会場図がまだない</button></div>
+</div></div>
+<div class="phone" id="phone">
+  <div class="top"><button class="bk" data-a="back" aria-label="戻る">‹</button><svg class="av"><use href="#face"/></svg><span class="nm"><span id="ttl"></span> <span class="who hidden" id="tag"></span></span>
+    <select id="lang" aria-label="言葉"><option value="ja">日本語</option><option value="en">English</option><option value="zh">中文</option><option value="ko">한국어</option></select></div>
+  <div id="main"></div><div id="pop"></div>
+</div>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var CATS = ['粉・穀物', 'チョコ・製菓素材', '乳製品・油脂', 'フルーツ・甘味・ナッツ', '和素材・調味・香料・洋酒', '冷凍生地・冷凍食材', '機械・設備', '包材・パッケージ', 'セミナー・実演', 'オーブン・製パン機械', 'ミキサー・成形機', '冷蔵・冷凍・鮮度', 'コーヒー・飲料機器', '洗浄・衛生用品', '包装・IT・その他'];
+  // つくりものの出展社：名前、業種、商品、確認済み、会場図の上の位置
+  var B = {
+    A01: ['見本オーブン工業', '機械', '小型オーブン、発酵器', 1, 70, 95], A02: ['見本ミキサー製作所', '機械', '卓上ミキサー', 0, 140, 95], A03: ['見本冷機', '機械', '急速冷凍庫', 1, 220, 95], A04: ['見本包装機', '機械', '袋とじ機', 0, 290, 95],
+    B01: ['見本製粉', '原料', '国産小麦粉、全粒粉', 1, 70, 205], B02: ['見本乳業', '原料', '発酵バター、生クリーム', 1, 140, 205], B03: ['見本カカオ', '原料', '製菓用チョコレート', 0, 220, 205], B04: ['見本果実', '原料', '冷凍フルーツ、ナッツ', 0, 290, 205],
+    C01: ['見本パッケージ', '包材', '焼き菓子の袋、箱', 1, 70, 315], C02: ['見本冷凍生地', '原料', '冷凍クロワッサン生地', 0, 140, 315], C03: ['見本珈琲機器', '機械', 'コーヒーマシン', 0, 220, 315], C04: ['見本衛生', 'その他', '洗剤、手袋', 0, 290, 315]
+  };
+  var F = { F1: ['フードコーナー', '会場の奥', 90, 28], F2: ['休憩所', 'フードコーナーの横', 270, 28], G: ['総合案内', '入口の近く', 180, 425] };
+  var HY = [55, 150, 260, 375], VX = [25, 180, 335]; // 通路の線
+  var HIT = { '粉': ['B01'], 'チョコ': ['B03'], '乳': ['B02'], 'バター': ['B02'], 'フルーツ': ['B04'], '冷凍': ['C02', 'A03'], '機械': ['A01', 'A02', 'A03', 'A04'], '包': ['C01', 'A04'], 'オーブン': ['A01'], 'ミキサー': ['A02'], 'コーヒー': ['C03'], '洗': ['C04'] };
+  var MEMO0 = [
+    { b: 'A01', t: '小型オーブン\n・値段：48万円\n・届くまで：2か月', d: '6月23日 11:20' },
+    { b: 'C01', t: '焼き菓子の袋\n・小さい袋の見本をもらう\n・最低の数を聞く', d: '6月23日 11:05' },
+    { b: '', t: '入口の近くの店\n・チーズの値段表をもらった', d: '6月23日 10:40' }
+  ];
+  var ALL = { x: 0, y: 0, w: 360, h: 450 };
+  var st = { scr: 'memo', who: 'visitor', sys: 'ok' }, hist = [], memos, sent, draft, res, kw, sel, from, edit, sv, rec, timer, view, onYes = null;
+  function whole() { view = { x: ALL.x, y: ALL.y, w: ALL.w, h: ALL.h }; }
+  function reset() { memos = MEMO0.map(function (m) { return { b: m.b, t: m.t, d: m.d }; }); sent = null; draft = ''; res = null; kw = ''; sel = 'B02'; from = ''; edit = -1; sv = { e: 0, a: 0, c: '', k: '', b: [], done: false, err: '' }; rec = false; clearTimeout(timer); whole(); }
+  reset();
+  function guest() { return st.who === 'visitor' || st.who === 'session'; }
+  function say(s) { return '<div class="l"><svg class="av"><use href="#face"/></svg><div class="b">' + s + '</div></div>'; }
+  function msg(s, c) { return '<div class="msg ' + (c || '') + '">' + s + '</div>'; }
+  function nope(s) { return '<div class="list">' + msg(s) + '</div>'; }
+  function exRow(b) { return '<button class="ex" data-a="booth" data-b="' + b + '"><span class="no">' + b + '</span><span class="t">' + B[b][0] + (B[b][3] ? ' <span class="ok">✓確認済み</span>' : '') + '</span><span class="ar">›</span></button>'; }
+  function state() { return st.sys === 'nomic' ? '文字で入力してください' : rec ? '聞いています…' : '「話す」を押すか、文字で書いてください'; }
+  function bar(ph, btn, rows) {
+    return '<div class="inbar"><div class="st" id="stt">' + state() + '</div><div class="line"><button class="mic ' + (rec ? 'on' : '') + '" data-a="mic"' + (st.sys === 'nomic' ? ' disabled' : '') + '>' + (rec ? '■ 停止' : '🎤 話す') + '</button><textarea id="tx" rows="' + rows + '" placeholder="' + ph + '">' + esc(draft) + '</textarea><button class="send" data-a="send">' + btn + '</button></div></div>';
+  }
+  var SAFE = '<div class="safe">お名前や取引先名は入れなくて大丈夫です</div>';
+  var NOMAP = '会場図は、会期が近くなったら出ます。';
+
+  var S = {
+    memo: function () {
+      if (!guest()) return nope('メモは、お客様だけが使います。この人には入口を出しません。');
+      var h = '<div class="list">' + say('見たブースのことを話してください。どのブースのことかを付けて、見やすくまとめて残します。') + SAFE;
+      if (!sent) h += '<div class="card"><h3>たとえば</h3><div class="sub" style="font-size:16px">「このオーブン、値段は48万円、届くまで2か月」</div></div>';
+      else {
+        h += '<div class="r"><div class="b">' + esc(sent.raw) + '</div></div>';
+        if (sent.wait) h += say('まとめています…');
+        else if (sent.fail) h += msg('送れませんでした。書いたものは下に残してあります。もう一度押してください。');
+        else h += msg('✓ 残しました', 'done') + '<div class="card">' + (sent.b ? exRow(sent.b) : '<b class="sub">ブースは分かりませんでした</b>') + '<div class="memo">' + esc(sent.t) + '</div>' + (sent.noai ? '<div class="sub">いまは整理できないので、話したまま残しました。</div>' : '') + '</div><button class="go" data-a="go" data-v="memos">メモの一覧を見る</button>';
+      }
+      return h + '</div>' + bar('ここにメモ', '残す', 2);
+    },
+    memos: function () {
+      if (!guest()) return nope('メモの一覧は、お客様だけが使います。この人には入口を出しません。');
+      var h = '<div class="list">';
+      if (st.who === 'session') h += msg('入場証のQRを読んでいないので、このメモは、このスマホでだけ見られます。');
+      if (!memos.length) h += msg('まだメモがありません。');
+      memos.forEach(function (m, i) {
+        h += '<div class="card">' + (m.b ? exRow(m.b) : '<b class="sub">ブースは分かりませんでした</b>');
+        if (edit === i) h += '<textarea id="ed" rows="4" style="margin:8px 0">' + esc(m.t) + '</textarea><div class="row"><button class="bt" data-a="edno">やめる</button><button class="bt p" data-a="edok">直して残す</button></div>';
+        else h += '<div class="memo">' + esc(m.t) + '</div><div class="tm">' + m.d + '</div><div class="row" style="margin-top:8px"><button class="bt" data-a="ed" data-i="' + i + '">直す</button><button class="bt" data-a="del" data-i="' + i + '">消す</button><button class="bt" data-a="mail" style="flex:1 1 100%">✉ このメモを自分宛にメール送信</button></div>';
+        h += '</div>';
+      });
+      return h + '<button class="go" data-a="go" data-v="memo">メモを残す</button><div class="hd">出展社以外への問い合わせ</div><button class="bt" style="width:100%" data-a="inq" data-b="">主催者への要望・アプリのことなど</button></div>';
+    },
+    search: function () {
+      var h = '<div class="list">';
+      if (!res) h += say('探しているものを話すか、下から選んでください。') + SAFE + '<div class="cats">' + CATS.map(function (c) { return '<button data-a="cat" data-v="' + c + '">' + c + '</button>'; }).join('') + '</div>';
+      else {
+        h += '<div class="row" style="align-items:center;margin-bottom:8px"><b style="flex:2;font-size:18px">「' + esc(kw) + '」</b><button class="bt" data-a="again">選び直す</button></div>';
+        if (res.wait) h += say('探しています…');
+        else if (res.stop) h += msg('いまは探せません。少し待ってから、もう一度お試しください。');
+        else {
+          if (!res.b.length && !res.f.length) h += msg('該当なし') + say('近いものなら、乳製品の「見本乳業」があります。下の行を押すと、くわしく見られます。') + '<div class="card">' + exRow('B02') + '</div>';
+          if (res.b.length) h += '<div class="hd">ブース ' + res.b.length + '件</div>' + res.b.map(function (b) { return '<div class="card">' + exRow(b) + '</div>'; }).join('');
+          if (res.f.length) h += '<div class="hd">会場の施設</div>' + res.f.map(function (f) { return '<div class="card"><button class="ex" data-a="fac" data-b="' + f + '"><span class="no f">施設</span><span class="t">' + F[f][0] + '<br><span class="sub">' + F[f][1] + '</span></span><span class="ar">›</span></button></div>'; }).join('');
+        }
+      }
+      return h + '</div>' + bar('例：バター', '探す', 1);
+    },
+    map: function () {
+      if (st.sys === 'nomap') return '<div class="list">' + msg(NOMAP) + (B[sel] ? '<div class="card">' + exRow(sel) + '</div>' : '') + '</div>';
+      var nm = B[sel] ? sel + ' ' + B[sel][0] : F[sel][0];
+      var h = '<div class="mapw">' + svg() + '<div class="zm"><button data-a="zin" aria-label="大きく">＋</button><button data-a="zout" aria-label="小さく">－</button><button data-a="zall">全体</button></div></div><div class="foot">'
+        + '<div class="row" style="align-items:center"><b style="flex:3">行き先：' + nm + '</b>' + (B[sel] ? '<button class="bt" data-a="booth" data-b="' + sel + '">くわしく</button>' : '') + '</div>';
+      if (st.who === 'desk') h += '<div class="sub">総合案内からの道を出しています</div>';
+      else if (st.who !== 'reception') h += '<div class="sub" style="margin-top:6px">今いるブースの番号を入れると、道が出ます</div><div class="line" style="margin-top:4px"><input type="text" id="fr" aria-label="今いるブースの番号" placeholder="例：A04" value="' + esc(from) + '"><button class="send" style="width:104px" data-a="route">道を出す</button></div><div class="st" id="rerr"></div>';
+      return h + '</div>';
+    },
+    booth: function () {
+      var b = B[sel] ? sel : 'B02', x = B[b];
+      var h = '<div class="list"><div class="card"><div class="ex"><span class="no" style="font-size:24px">' + b + '</span><span class="t" style="font-size:20px">' + x[0] + '</span></div>' + (x[3] ? '<div class="ok" style="margin-top:6px">✓ 確認済み</div>' : '')
+        + '<div class="hd">業種</div><div class="memo" style="margin:0">' + x[1] + '</div><div class="hd">商品</div><div class="memo" style="margin:0">' + x[2] + '</div></div>';
+      h += st.sys === 'nomap' ? msg(NOMAP) : '<div class="card" style="padding:8px"><div style="height:190px">' + svg(b) + '</div><button class="bt" style="width:100%;margin-top:8px" data-a="tomap" data-b="' + b + '">📍 地図で見る</button></div>';
+      if (guest()) h += '<button class="go" data-a="bmemo" data-b="' + b + '">メモに残す</button><button class="go w" data-a="inq" data-b="' + b + '">問い合わせ</button>';
+      return h + '</div>';
+    },
+    survey: function () {
+      if (!guest()) return nope('帰りのアンケートは、お客様だけが使います。この人には入口を出しません。');
+      if (sv.done) return '<div class="list">' + say('ありがとうございました。お気をつけてお帰りください。') + msg('✓ アンケートを送りました', 'done') + '<button class="go" data-a="go" data-v="memos">メモの一覧を見る</button></div>';
+      var face = function (k) { return '<div class="stars">' + ['😢', '😐', '🙂', '😄', '🤩'].map(function (f, i) { return '<button data-a="star" data-k="' + k + '" data-v="' + (i + 1) + '" aria-label="' + (i + 1) + '" class="' + (sv[k] === i + 1 ? 'on' : '') + '">' + f + '</button>'; }).join('') + '</div><div class="ends"><span>よくなかった</span><span>とてもよかった</span></div>'; };
+      return '<div class="list">' + say('今日はありがとうございました。押すだけで答えられます。')
+        + '<div class="card"><div class="q">1. 総合展はいかがでしたか</div>' + face('e') + '</div><div class="card"><div class="q">2. このアプリはいかがでしたか</div>' + face('a') + '</div>'
+        + '<div class="card"><div class="q">3. 良かったブースを教えてください<br><span class="sub">いくつでも。なくても送れます</span></div><div>' + sv.b.map(function (b) { return '<button class="tag" data-a="unpick" data-b="' + b + '">' + b + ' ' + B[b][0] + ' ×</button>'; }).join('') + '</div><input type="text" id="sk" aria-label="ブース番号か社名" placeholder="ブース番号か社名（例：B0）" value="' + esc(sv.k) + '"><div id="cand">' + cand() + '</div></div>'
+        + '<div class="card"><div class="q">4. 一言感想・ご要望<br><span class="sub">なくても送れます</span></div><textarea id="sc" rows="2">' + esc(sv.c) + '</textarea></div>' + (sv.err ? msg(sv.err) : '') + '<button class="go" data-a="svsend">アンケートを送る</button></div>';
+    }
+  };
+  function cand() {
+    if (!sv.k) return '';
+    return Object.keys(B).filter(function (b) { return sv.b.indexOf(b) < 0 && (b + B[b][0]).toLowerCase().indexOf(sv.k.toLowerCase()) >= 0; }).slice(0, 4).map(function (b) { return '<button class="cand" data-a="pick" data-b="' + b + '">＋ ' + b + ' ' + B[b][0] + '</button>'; }).join('') || '<div class="sub">見つかりません</div>';
+  }
+
+  /* 通路の線の上を通るいちばん短い道 */
+  function pos(k) { return B[k] ? [B[k][4], B[k][5]] : [F[k][2], F[k][3]]; }
+  function path(a, b) {
+    var P = [], key = {}, E = [];
+    function add(x, y) { var k = x + ',' + y; if (key[k] === undefined) { key[k] = P.length; P.push([x, y]); } return key[k]; }
+    // ブースの上と下の両方の通路を試して、短いほうにする
+    function near(p) { return HY.filter(function (y) { return Math.abs(y - p[1]) <= 60; }).map(function (y) { return [p[0], y]; }); }
+    var ends = near(a).concat(near(b));
+    HY.forEach(function (y) {
+      var xs = VX.slice(); ends.forEach(function (p) { if (p[1] === y && xs.indexOf(p[0]) < 0) xs.push(p[0]); });
+      xs.sort(function (m, n) { return m - n; });
+      for (var i = 1; i < xs.length; i++) E.push([add(xs[i - 1], y), add(xs[i], y), xs[i] - xs[i - 1]]);
+    });
+    VX.forEach(function (x) { for (var i = 1; i < HY.length; i++) E.push([add(x, HY[i - 1]), add(x, HY[i]), HY[i] - HY[i - 1]]); });
+    var s = P.push(a) - 1, g = P.push(b) - 1;
+    near(a).forEach(function (p) { E.push([s, add(p[0], p[1]), Math.abs(p[1] - a[1])]); });
+    near(b).forEach(function (p) { E.push([g, add(p[0], p[1]), Math.abs(p[1] - b[1])]); });
+    var D = P.map(function () { return 1e9; }), V = [], W = []; D[s] = 0;
+    for (;;) {
+      var u = -1; D.forEach(function (d, i) { if (!V[i] && d < 1e9 && (u < 0 || d < D[u])) u = i; });
+      if (u < 0 || u === g) break; V[u] = 1;
+      E.forEach(function (e) { var o = e[0] === u ? e[1] : e[1] === u ? e[0] : -1; if (o >= 0 && D[u] + e[2] < D[o]) { D[o] = D[u] + e[2]; W[o] = u; } });
+    }
+    var r = []; for (var c = g; c !== undefined; c = W[c]) r.unshift(P[c]);
+    return r;
+  }
+  function svg(only) {
+    var v = only ? { x: Math.max(0, pos(only)[0] - 110), y: Math.max(0, pos(only)[1] - 65), w: 220, h: 130 } : view;
+    var h = '<svg ' + (only ? '' : 'id="mp" ') + 'viewBox="' + [v.x, v.y, v.w, v.h].join(' ') + '" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="450" fill="#faf7f4" stroke="#b9aca4" stroke-width="2"/>';
+    HY.forEach(function (y) { h += '<line x1="25" x2="335" y1="' + y + '" y2="' + y + '" stroke="#ece1d8" stroke-width="16" stroke-linecap="round"/>'; });
+    VX.forEach(function (x) { h += '<line y1="55" y2="375" x1="' + x + '" x2="' + x + '" stroke="#ece1d8" stroke-width="16" stroke-linecap="round"/>'; });
+    var hit = only || sel, a = st.who === 'desk' ? 'G' : from;
+    if (!only && a && a !== hit) h += '<polyline id="rt" points="' + path(pos(a), pos(hit)).join(' ') + '" fill="none" stroke="#1769c2" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>';
+    Object.keys(B).forEach(function (b) { var on = b === hit; h += '<g ' + (only ? '' : 'data-a="booth" data-b="' + b + '" style="cursor:pointer"') + '><rect x="' + (B[b][4] - 27) + '" y="' + (B[b][5] - 17) + '" width="54" height="34" rx="7" fill="' + (on ? 'var(--main)' : '#fff') + '" stroke="var(--main)" stroke-width="2"/><text x="' + B[b][4] + '" y="' + (B[b][5] + 5) + '" text-anchor="middle" font-size="15" font-weight="700" fill="' + (on ? '#fff' : 'var(--deep)') + '">' + b + '</text></g>'; });
+    Object.keys(F).forEach(function (f) { var on = f === hit; h += '<rect x="' + (F[f][2] - 58) + '" y="' + (F[f][3] - 13) + '" width="116" height="26" rx="13" fill="' + (on ? '#8a4b00' : '#fff4d6') + '" stroke="#8a4b00"/><text x="' + F[f][2] + '" y="' + (F[f][3] + 5) + '" text-anchor="middle" font-size="13" font-weight="700" fill="' + (on ? '#fff' : '#6b4b00') + '">' + F[f][0] + '</text>'; });
+    if (!only && a) { var p = pos(a); h += '<circle cx="' + (p[0] + 27) + '" cy="' + (p[1] - 17) + '" r="11" fill="#1769c2" stroke="#fff" stroke-width="2"/><text x="' + (p[0] + 27) + '" y="' + (p[1] - 13) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">今</text>'; }
+    return h + '</svg>';
+  }
+  function setView() { view.x = Math.max(-30, Math.min(390 - view.w, view.x)); view.y = Math.max(-30, Math.min(480 - view.h, view.y)); var m = $('mp'); if (m) m.setAttribute('viewBox', [view.x, view.y, view.w, view.h].join(' ')); }
+  function zoom(k) { var cx = view.x + view.w / 2, cy = view.y + view.h / 2; view.w = Math.max(110, Math.min(360, view.w * k)); view.h = view.w * 1.25; view.x = cx - view.w / 2; view.y = cy - view.h / 2; setView(); }
+
+  var TT = { memo: 'メモを残す', memos: 'メモの一覧', search: 'ブースを探す', map: '地図', booth: 'ブースのカード', survey: '帰りのアンケート' };
+  var TAG = { staff: '営業', reception: '受付', desk: '総合案内' };
+  function draw() {
+    [].forEach.call(document.querySelectorAll('.ctl .g'), function (g) { [].forEach.call(g.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.dataset.v === st[g.dataset.k]); }); });
+    $('phone').className = 'phone ' + (st.who === 'staff' ? 'navy' : guest() ? '' : st.who === 'desk' ? 'orange' : 'green');
+    $('ttl').textContent = TT[st.scr]; $('tag').textContent = TAG[st.who] || ''; $('tag').classList.toggle('hidden', !TAG[st.who]);
+    $('main').innerHTML = S[st.scr]();
+  }
+  function redraw() { var t = document.querySelector('.list').scrollTop; draw(); document.querySelector('.list').scrollTop = t; }
+  function stop() { rec = false; clearTimeout(timer); }
+  function go(s) { hist.push([st.scr, sel]); st.scr = s; sent = null; edit = -1; stop(); draft = ''; draw(); }
+  function pop(s, yes) { $('pop').innerHTML = '<div class="ov"><div class="bx"><div>' + s + '</div>' + (yes ? '<div class="row" style="margin-top:14px"><button class="bt" data-a="close">やめる</button><button class="bt p" data-a="yes">' + yes + '</button></div>' : '<button class="go" data-a="close">閉じる</button>') + '</div></div>'; }
+  function head(s) { return '<div class="sheet"><div class="bx"><div class="row" style="align-items:center"><b style="flex:3;font-size:19px">' + s + '</b><button class="bt" data-a="close">やめる</button></div>'; }
+  function inq(b) {
+    function f(l, id, need, t) { return '<label class="f">' + l + '<i class="' + (need ? '' : 'n') + '">' + (need ? '必須' : 'なくてもよい') + '</i><input type="' + (t || 'text') + '" id="' + id + '"></label>'; }
+    $('pop').innerHTML = head(b ? '問い合わせ' : '出展社以外への問い合わせ')
+      + (b ? '<div class="memo"><b>' + b + ' ' + B[b][0] + '</b></div>' : '<div class="hd">種類</div>' + ['主催者への要望・感想', '探していた商品・出展社が見つからなかった', 'アプリの不具合・改善要望'].map(function (k, i) { return '<label class="ck"><input type="radio" name="kd" value="' + i + '"><span>' + k + '</span></label>'; }).join(''))
+      + '<label class="f">問い合わせの中身<i>必須</i><textarea id="iq" rows="3"></textarea></label>' + f('取引先名', 'i1', 1) + f('氏名', 'i2', 1) + f('電話番号', 'i3', 1, 'tel') + f('部署', 'i4') + f('役職', 'i5')
+      + '<label class="ck"><input type="checkbox" id="ic"><span>入力した情報を出展社および丸菱営業に提供することに同意します</span></label><div class="st" id="ierr" style="margin-top:8px"></div><button class="go" data-a="inqsend" data-b="' + b + '">送る</button></div></div>';
+  }
+  function bmemo(b) { $('pop').innerHTML = head('メモに残す') + '<div class="memo"><b>' + b + ' ' + B[b][0] + '</b></div>' + SAFE + '<textarea id="bm" rows="3" placeholder="例：値段表をもらった"></textarea><div class="st" id="bst">' + state() + '</div><div class="line"><button class="mic" data-a="bmic"' + (st.sys === 'nomic' ? ' disabled' : '') + '>🎤 話す</button><button class="go" style="margin:0" data-a="bmsend" data-b="' + b + '">残す</button></div></div></div>'; }
+  function find(v) {
+    kw = v; res = { wait: true }; draw();
+    setTimeout(function () {
+      if (!res || !res.wait) return;
+      if (st.sys === 'noai' || st.sys === 'fail') res = { stop: true };
+      else {
+        var b = []; Object.keys(HIT).forEach(function (k) { if (v.indexOf(k) >= 0) HIT[k].forEach(function (x) { if (b.indexOf(x) < 0) b.push(x); }); });
+        res = { b: b, f: /食事|ごはん|コーヒー/.test(v) ? ['F1'] : /休/.test(v) ? ['F2'] : [] };
+      }
+      draw();
+    }, 500);
+  }
+  function keep() { sv.c = $('sc').value; sv.k = $('sk').value.trim(); }
+
+  var A = {
+    back: function () {
+      $('pop').innerHTML = ''; stop();
+      if (st.scr === 'search' && res) { res = null; kw = ''; draft = ''; return draw(); }
+      var p = hist.pop(); if (p) { st.scr = p[0]; sel = p[1]; sent = null; return draw(); }
+      pop(st.who === 'desk' ? '総合案内の画面に戻ります' : st.who === 'reception' ? '受付の、大きなボタン3つの画面に戻ります' : 'はじめの画面に戻ります');
+    },
+    go: function (d) { go(d.v); }, booth: function (d) { sel = d.b; go('booth'); },
+    tomap: function (d) { var b = d.b; from = ''; whole(); go('map'); sel = b; draw(); },
+    fac: function (d) { hist.push([st.scr, sel]); sel = d.b; from = ''; whole(); st.scr = 'map'; draw(); },
+    mic: function () {
+      draft = $('tx').value; if (rec) { stop(); return draw(); }
+      rec = true; draw();
+      timer = setTimeout(function () { draft = ($('tx').value + ' ' + (st.scr === 'memo' ? 'このオーブン、値段は48万円、届くまで2か月' : '発酵バター')).trim(); draw(); }, 900);
+    },
+    bmic: function () {
+      var m = document.querySelector('[data-a=bmic]');
+      if (m.classList.contains('on')) { m.classList.remove('on'); m.textContent = '🎤 話す'; $('bst').textContent = state(); return; }
+      m.classList.add('on'); m.textContent = '■ 停止'; $('bst').textContent = '聞いています…';
+      setTimeout(function () { if ($('bm') && m.classList.contains('on')) $('bm').value = ($('bm').value + ' 値段表をもらった').trim(); }, 700);
+    },
+    send: function () {
+      var v = $('tx').value.trim(); if (!v) { $('stt').textContent = '話すか、文字を入れてください'; return; } stop(); draft = '';
+      if (st.scr === 'search') return find(v);
+      sent = { raw: v, wait: true }; draw();
+      setTimeout(function () {
+        if (!sent || !sent.wait) return;
+        if (st.sys === 'fail') { sent = { raw: v, fail: true }; draft = v; return draw(); }
+        var o = st.sys !== 'noai' && /オーブン/.test(v);
+        sent = { raw: v, b: o ? 'A01' : '', t: o ? '小型オーブン\n・値段：48万円\n・届くまで：2か月' : v, noai: st.sys === 'noai' };
+        memos.unshift({ b: sent.b, t: sent.t, d: '6月23日 13:30' }); draw();
+      }, 600);
+    },
+    cat: function (d) { if (d.v === 'セミナー・実演') return pop('セミナー・実演の一覧の画面へ進みます'); find(d.v); },
+    again: function () { res = null; kw = ''; draft = ''; draw(); },
+    zin: function () { zoom(1 / 1.4); }, zout: function () { zoom(1.4); }, zall: function () { whole(); setView(); },
+    route: function () { var v = $('fr').value.trim().toUpperCase(); if (!B[v]) { $('rerr').textContent = 'そのブース番号は見つかりません'; return; } if (v === sel) { $('rerr').textContent = '今いるブースが行き先です'; return; } from = v; draw(); },
+    bmemo: function (d) { bmemo(d.b); }, inq: function (d) { inq(d.b); },
+    close: function () { $('pop').innerHTML = ''; onYes = null; },
+    yes: function () { var f = onYes; $('pop').innerHTML = ''; onYes = null; if (f) f(); },
+    bmsend: function (d) { var v = $('bm').value.trim(); if (!v) { $('bst').textContent = '話すか、文字を入れてください'; return; } if (st.sys === 'fail') { $('bst').textContent = '送れませんでした。もう一度押してください'; return; } memos.unshift({ b: d.b, t: v, d: '6月23日 13:30' }); pop('✓ 残しました'); },
+    inqsend: function (d) {
+      var no = function (i) { return !$(i).value.trim(); };
+      var e = !d.b && !document.querySelector('input[name=kd]:checked') ? '種類を選んでください' : no('iq') ? '問い合わせの中身を入れてください' : no('i1') ? '取引先名を入れてください' : no('i2') ? '氏名を入れてください' : no('i3') ? '電話番号を入れてください' : !$('ic').checked ? '同意のチェックを入れてください' : st.sys === 'fail' ? '送れませんでした。もう一度押してください' : '';
+      if (e) { $('ierr').textContent = e; return; } pop('✓ 問い合わせを受け付けました');
+    },
+    ed: function (d) { edit = Number(d.i); redraw(); }, edno: function () { edit = -1; redraw(); }, edok: function () { var v = $('ed').value.trim(); if (v) memos[edit].t = v; edit = -1; redraw(); },
+    del: function (d) { pop('このメモを消しますか。元には戻せません。', '消す'); onYes = function () { memos.splice(Number(d.i), 1); edit = -1; redraw(); }; },
+    mail: function () { pop('スマホのメールが開き、メモの中身が入ります。宛先を自分にして送ります。'); },
+    star: function (d) { keep(); sv[d.k] = Number(d.v); sv.err = ''; redraw(); },
+    pick: function (d) { keep(); sv.b.push(d.b); sv.k = ''; redraw(); },
+    unpick: function (d) { keep(); sv.b = sv.b.filter(function (b) { return b !== d.b; }); redraw(); },
+    svsend: function () { keep(); if (!sv.e || !sv.a) sv.err = '1と2を押してください'; else if (st.sys === 'fail') sv.err = '送れませんでした。もう一度押してください'; else { sv.done = true; return draw(); } redraw(); }
+  };
+  var moved = false;
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('.ctl button');
+    if (c) { st[c.parentNode.dataset.k] = c.dataset.v; hist = []; $('pop').innerHTML = ''; onYes = null; reset(); return draw(); }
+    var b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+    if (moved && b.closest('#mp')) return;
+    A[b.dataset.a](b.dataset);
+  });
+  document.addEventListener('input', function (e) { if (e.target.id === 'sk') { sv.k = e.target.value.trim(); $('cand').innerHTML = cand(); } });
+  $('lang').addEventListener('change', function () { this.value = 'ja'; pop('本物は、画面の文字も中身も選んだ言葉になります（この案は日本語だけです）'); });
+  /* 地図を指で動かす・2本の指で大きさを変える */
+  var pts = {}, gap = 0;
+  document.addEventListener('pointerdown', function (e) { if (e.isPrimary) { pts = {}; moved = false; } gap = 0; if (e.target.closest && e.target.closest('#mp')) pts[e.pointerId] = [e.clientX, e.clientY]; });
+  document.addEventListener('pointermove', function (e) {
+    var p = pts[e.pointerId], m = $('mp'); if (!p || !m) return;
+    var k = Object.keys(pts), dx = e.clientX - p[0], dy = e.clientY - p[1];
+    if (k.length === 1) { if (!moved && Math.abs(dx) + Math.abs(dy) < 6) return; var r = view.w / m.getBoundingClientRect().width; view.x -= dx * r; view.y -= dy * r; setView(); }
+    pts[e.pointerId] = [e.clientX, e.clientY]; moved = true;
+    if (k.length === 2) { var a = pts[k[0]], b = pts[k[1]], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap && g) zoom(gap / g); gap = g; }
+  });
+  ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function (e) { delete pts[e.pointerId]; gap = 0; }); });
+  draw();
+})();
+</script>
+</body>
+</html>
