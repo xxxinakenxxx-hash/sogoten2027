@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>総合展2027 帰りのアンケート</title>
+<link rel="stylesheet" href="../assets/parts.css">
+</head>
+<!-- G6-4 帰りのアンケート（工程6）。開いたときに A30（退場を残す）、送ると A19 を呼ぶ。お客様だけが使う。
+     質問は管理側の決定（2026-12-16）の4問。最終の文言はまだ決まっていない。 -->
+<body>
+<div class="top" id="top"></div>
+<div id="main"></div>
+<div id="pop"></div>
+<script src="../assets/config.js"></script>
+<script src="../assets/i18n.js"></script>
+<script src="../assets/common.js"></script>
+<script src="../reception/reception.js"></script>
+<script src="../assets/parts.js"></script>
+<script>
+(function () {
+  var P = Parts, $ = P.$, t = P.t, esc = P.esc;
+  var a = { event: 0, app: 0, booths: [], comment: '' }, word = '', err = '', done = false, sending = false, all = null, rid = P.rid();
+  function key(s) { return String(s || '').normalize('NFKC').toLowerCase().replace(/\s/g, ''); }
+  function name(e) { var l = { en: '英語', zh: '中国語', ko: '韓国語' }[P.lang()], tr = l && e['訳'] && e['訳'][l]; return (tr && tr['出展社名']) || e['出展社名']; }
+  function face(k) {
+    return '<div class="stars">' + ['😢', '😐', '🙂', '😄', '🤩'].map(function (f, i) { return '<button type="button" data-q="' + k + '" data-v="' + (i + 1) + '" aria-label="' + (i + 1) + '" aria-pressed="' + (a[k] === i + 1) + '" class="' + (a[k] === i + 1 ? 'on' : '') + '">' + f + '</button>'; }).join('') + '</div><div class="ends"><span>' + esc(t('aLow')) + '</span><span>' + esc(t('aHigh')) + '</span></div>';
+  }
+  function cands() {
+    var k = key(word);
+    if (!k) return '';
+    if (!all) return '<div class="sub">' + esc(t(all === false ? 'aNoList' : 'loading')) + '</div>';
+    return all.filter(function (e) { return a.booths.indexOf(e) < 0 && (key(e['ブース番号']).indexOf(k) === 0 || key(name(e) + ' ' + e['出展社名']).indexOf(k) >= 0 || key(e['読み方']).indexOf(k) >= 0); }).slice(0, 6)
+      .map(function (e) { return '<button type="button" class="cand" data-add="' + esc(e['出展社ID']) + '">＋ ' + esc(e['ブース番号'] + ' ' + name(e)) + '</button>'; }).join('') || '<div class="sub">' + esc(t('aNoHit')) + '</div>';
+  }
+  function must() { return ' <span class="tag" style="font-size:12px;padding:1px 8px;margin:0">' + esc(t('pMust')) + '</span>'; }
+  function draw() {
+    var top = document.querySelector('.list') ? document.querySelector('.list').scrollTop : 0;
+    if (done) { $('main').innerHTML = P.list(P.say(t('aThanks')) + P.msg(t('aDone'), 'done') + '<a class="go" id="toList" href="' + esc(P.memosUrl()) + '">' + esc(t('mToList')) + '</a>'); return; }
+    $('main').innerHTML = P.list(P.say(t('aHello'))
+      + '<div class="card"><div class="q">1. ' + esc(t('aQ1')) + must() + '</div>' + face('event') + '</div><div class="card"><div class="q">2. ' + esc(t('aQ2')) + must() + '</div>' + face('app') + '</div>'
+      + '<div class="card"><div class="q">3. ' + esc(t('aQ3')) + '<br><span class="sub">' + esc(t('aQ3Sub')) + '</span></div><div>' + a.booths.map(function (e, i) { return '<button type="button" class="tag" data-del="' + i + '" aria-label="' + esc(t('aRemove') + ' ' + e['ブース番号']) + '">' + esc(e['ブース番号'] + ' ' + name(e)) + ' ×</button>'; }).join('') + '</div><input type="text" id="sk" maxlength="60" autocomplete="off" aria-label="' + esc(t('aQ3Ph')) + '" placeholder="' + esc(t('aQ3Ph')) + '"><div id="cand">' + cands() + '</div></div>'
+      + '<div class="card"><div class="q">4. ' + esc(t('aQ4')) + '<br><span class="sub">' + esc(t('aQ4Sub')) + '</span></div><textarea id="sc" rows="3" maxlength="1000" aria-label="' + esc(t('aQ4')) + '"></textarea></div>' + (err ? P.msg(err) : '') + '<button type="button" class="go" id="svGo"' + (sending ? ' disabled' : '') + '>' + esc(t('aGo')) + '</button>');
+    $('sk').value = word; $('sc').value = a.comment;
+    $('sk').oninput = function () { word = this.value.trim(); $('cand').innerHTML = cands(); };
+    $('sc').oninput = function () { a.comment = this.value; };
+    $('svGo').onclick = send;
+    document.querySelector('.list').scrollTop = top;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-q],[data-add],[data-del]'); if (!b || sending) return;
+    if (b.dataset.q) { a[b.dataset.q] = Number(b.dataset.v); err = ''; }
+    else if (b.dataset.add) { a.booths.push(all.filter(function (x) { return x['出展社ID'] === b.dataset.add; })[0]); word = ''; }
+    else a.booths.splice(Number(b.dataset.del), 1);
+    draw();
+  });
+  function send() {
+    if (!a.event || !a.app) { err = t('aNeed'); draw(); return; }
+    sending = true; err = ''; draw();
+    P.post({ action: 'survey', event: a.event, app: a.app, booths: a.booths.map(function (e) { return e['出展社ID']; }), comment: a.comment, rid: rid }).then(null, function () { return null; }).then(function (res) {
+      sending = false;
+      if (res && res.ok) done = true; else err = P.errText(res);
+      draw();
+    });
+  }
+  P.start({
+    title: 'survey', draw: draw, guestOnly: true,
+    begin: function () {
+      P.post({ action: 'exit' }).catch(function () {}); // 退場を残す（A30）
+      fetch('../data/exhibitors.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (l) { all = l; }, function () { all = false; }).then(function () { if ($('cand')) $('cand').innerHTML = cands(); });
+    }
+  });
+})();
+</script>
+</body>
+</html>

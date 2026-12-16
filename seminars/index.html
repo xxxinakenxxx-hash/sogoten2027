@@ -7,7 +7,7 @@
 <title>総合展2027 セミナー・実演</title>
 <!-- G3-1 セミナー・実演の一覧（工程4。見た目は稲森が決めた案1：日にちで切り替え）。
      会期の日はその日の分だけを出し、日にちのボタンは出さない。会期の前は2日分を切り替えて見る。
-     お客様は赤、営業は紺。場所を押して地図（G6-2）を開くのは、地図を作る工程6でつなぐ。 -->
+     お客様は赤、営業は紺。場所を押すと、地図（G6-2）を開く（工程6）。 -->
 <style>
 :root{--main:#d8344f;--deep:#a8243b;--pink:#fbeaed;--ink:#2b2b2b;--soft:#6b5b55;--chat:#f3e7df}
 body.theme-navy{--main:#1f3a68;--deep:#16294a;--pink:#e6ecf5;--chat:#e9edf3}
@@ -39,7 +39,7 @@ button,select{font-family:inherit;cursor:pointer}
 .tt{font-size:18px;font-weight:700;margin:6px 0 2px;line-height:1.4}
 .sp{font-size:15px;color:var(--soft)}
 .r2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
-.pl{font-size:16px;font-weight:700}
+.pl{font-size:16px;font-weight:700;color:var(--deep);padding:6px 0}
 .st{font-size:16px;font-weight:700}
 .st.open{color:#226b4b}.st.full{color:#8a4b00}.st.unk{color:var(--soft);font-size:14px}
 .go{display:block;width:100%;margin-top:10px;border-radius:999px;background:var(--main);color:#fff;font-size:19px;font-weight:700;padding:12px;box-shadow:0 3px 0 var(--deep);text-align:center;text-decoration:none}
@@ -90,6 +90,8 @@ button,select{font-family:inherit;cursor:pointer}
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function msg(s) { return '<div class="msg">' + esc(s) + '</div>'; }
 
+  function mapUrl(place) { return '../map/?lang=' + lang + '&pl=' + encodeURIComponent(place) + '#' + (who.pass ? 'pass=' + encodeURIComponent(who.pass) : (who.id ? 'id=' + encodeURIComponent(who.id) + '&' : '') + 'ses=' + encodeURIComponent(who.sid || App.getSid())); }
+
   function card(x) {
     var need = x.reserve === '要予約';
     var h = '<div class="card"><div class="r1"><span class="tm">' + esc(x.time || t('semAllDay')) + '</span>'
@@ -97,7 +99,7 @@ button,select{font-family:inherit;cursor:pointer}
       + '<span class="rv">' + esc(RESERVE_KEY[x.reserve] ? t(RESERVE_KEY[x.reserve]) : x.reserve) + '</span></div>'
       + '<div class="tt">' + esc(x.title) + '</div>'
       + (x.speaker ? '<div class="sp">' + esc(t('semSpeaker')) + ' ' + esc(x.speaker) + '</div>' : '')
-      + '<div class="r2"><span class="pl">📍 ' + esc(x.place) + '</span>';
+      + '<div class="r2">' + (x.place ? '<a class="pl" href="' + esc(mapUrl(x.mapPlace || x.place)) + '">📍 ' + esc(x.place) + '</a>' : '');
     if (need) {
       h += x.seats === 'open' ? '<span class="st open">○ ' + esc(t('semOpen')) + '</span>'
         : x.seats === 'full' ? '<span class="st full">× ' + esc(t('semFull')) + '</span>'

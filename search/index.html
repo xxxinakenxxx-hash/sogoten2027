@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>総合展2027 ブースを探す</title>
+<link rel="stylesheet" href="../assets/parts.css">
+</head>
+<!-- G6-1 ブースを探す画面（工程6）。A15 を呼ぶ。入力欄が主役で、声の入力は手助け（稲森の決定 2026-12-16）。お客様・営業・受付・総合案内が使う。 -->
+<body>
+<div class="top" id="top"></div>
+<div id="main"></div>
+<div id="pop"></div>
+<script src="../assets/config.js"></script>
+<script src="../assets/i18n.js"></script>
+<script src="../assets/common.js"></script>
+<script src="../reception/reception.js"></script>
+<script src="../assets/parts.js"></script>
+<script>
+(function () {
+  var P = Parts, $ = P.$, t = P.t, esc = P.esc;
+  // 並べるカテゴリ（仕様書 H-1、No.62）。押すと、日本語のカテゴリ名を検索キーワードとして探す
+  var CATS = ['粉・穀物', 'チョコ・製菓素材', '乳製品・油脂', 'フルーツ・甘味・ナッツ', '和素材・調味・香料・洋酒', '冷凍生地・冷凍食材', '機械・設備', '包材・パッケージ', 'セミナー・実演', 'オーブン・製パン機械', 'ミキサー・成形機', '冷蔵・冷凍・鮮度', 'コーヒー・飲料機器', '洗浄・衛生用品', '包装・IT・その他'];
+  var SEMINAR = 8, DRAFT = 'sogoten2027_search_draft';
+  var found = null; // { word: 検索キーワード, cat: カテゴリの何番目か（-1 は言葉）, res: 結果 }
+  var turn = 0;     // 選び直したあとに届いた、前の返事を使わないため
+  function draft() { return P.who().kind === 'guest' || P.who().kind === 'staff' ? DRAFT : ''; } // 受付・総合案内では残さない
+  function title(f) { return f.cat >= 0 ? t('c' + (f.cat + 1)) : f.word; }
+  function draw(note) {
+    P.stopVoice();
+    if (found) { drawFound(); return; }
+    var kind = P.who().kind, noSem = kind === 'reception' || kind === 'desk';
+    $('main').innerHTML = P.list(P.say(t('sHello')) + (note ? P.msg(note) : '') + P.writeBox({ id: 'tx', ph: t('sPh'), go: t('sGo'), max: 200 }) + P.safe() + '<div class="hd">' + esc(t('sCats')) + '</div><div class="cats">' + CATS.map(function (c, i) {
+      if (i === SEMINAR) return noSem ? '' : '<a id="sem" href="' + esc(P.url('seminars')) + '">' + esc(t('c9')) + '</a>';
+      return '<button type="button" data-c="' + i + '">' + esc(t('c' + (i + 1))) + '</button>';
+    }).join('') + '</div>');
+    P.bindWrite({ id: 'tx', draft: draft(), go: function (v) { find(v, -1); } });
+    [].forEach.call(document.querySelectorAll('.cats button'), function (b) { b.onclick = function () { find(CATS[b.dataset.c], Number(b.dataset.c)); }; });
+  }
+  function drawFound() {
+    var r = found.res, h = '<div class="row" style="margin-bottom:8px"><b style="flex:2;font-size:18px;overflow-wrap:anywhere">「' + esc(title(found)) + '」</b><button type="button" class="bt" id="again">' + esc(t('sAgain')) + '</button></div>';
+    if (!r) h += P.say(t('sWait'));
+    else {
+      if (!r.exhibitors.length && !r.facilities.length) {
+        h += P.msg(t('sNone'));
+        if (r.suggest) h += P.say(r.suggest.text) + r.suggest.exhibitors.map(card).join('');
+      }
+      if (r.exhibitors.length) h += '<div class="hd">' + esc(t('sBooths')) + '（' + r.exhibitors.length + '）</div>' + r.exhibitors.map(card).join('');
+      if (r.facilities.length) h += '<div class="hd">' + esc(t('sPlaces')) + '</div>' + r.facilities.map(function (f) { return '<div class="card"><a class="ex" href="' + esc(P.url('map', { fa: f.id })) + '"><span class="no f">' + esc(t('sPlace')) + '</span><span class="t">' + esc(f.name) + '<br><span class="sub">' + esc(f.place) + '</span></span><span class="ar">›</span></a></div>'; }).join('');
+      h += P.trial(r.exhibitors.concat(r.suggest ? r.suggest.exhibitors : []));
+    }
+    $('main').innerHTML = P.list(h);
+    $('again').onclick = again;
+  }
+  function card(e) { return '<div class="card">' + P.exRow(e) + '</div>'; }
+  function again() { turn++; found = null; history.replaceState(null, ''); draw(); }
+  /** same: 言葉を切り替えて、同じものを探し直すとき（記録は増やさない） */
+  function find(v, cat, same) {
+    var me = ++turn;
+    found = { word: v, cat: cat, res: null }; draw();
+    P.post({ action: 'search', text: v, again: !!same }).then(null, function () { return null; }).then(function (res) {
+      if (me !== turn) return;
+      if (!res || !res.ok) { // 送る前の言葉を戻す（V-8）
+        found = null; history.replaceState(null, ''); draw(P.errText(res, 'sStop'));
+        if (cat < 0) $('tx').value = v;
+        return;
+      }
+      if (cat < 0 && draft()) { try { localStorage.removeItem(DRAFT); } catch (e) {} }
+      found.res = res;
+      history.replaceState(found, ''); // ブースのカードから戻ったとき、探した結果をそのまま出す
+      draw();
+    });
+  }
+  P.start({
+    title: 'search', draw: function () { found = history.state && history.state.res ? history.state : null; draw(); },
+    lang: function () { if (found) find(found.word, found.cat, true); else draw(); },
+    back: function () { if (!found) return false; again(); return true; }
+  });
+})();
+</script>
+</body>
+</html>

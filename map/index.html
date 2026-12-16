@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>総合展2027 地図</title>
+<link rel="stylesheet" href="../assets/parts.css">
+</head>
+<!-- G6-2 地図（工程6）。A20 を呼ぶ。会場図のファイル（data/venue_map.json）を入れ替えるだけで、地図と道が出る。
+     総合案内（from=desk）は総合案内からの道を自動で出し、受付（mode=reception）は道の入力欄を出さない。 -->
+<body>
+<div class="top" id="top"></div>
+<div id="main"></div>
+<div id="pop"></div>
+<script src="../assets/config.js"></script>
+<script src="../assets/i18n.js"></script>
+<script src="../assets/common.js"></script>
+<script src="../reception/reception.js"></script>
+<script src="../assets/parts.js"></script>
+<script>
+(function () {
+  var P = Parts, $ = P.$, t = P.t, esc = P.esc;
+  var p = App.params(), q = { exhibitor: p.get('ex') || '', facility: p.get('fa') || '', place: p.get('pl') || '', from: '' };
+  var data = null, view = null, typed = '';
+  function ask() { return P.post({ action: 'map', exhibitor: q.exhibitor, facility: q.facility, place: q.place, from: q.from }).then(null, function () { return null; }); }
+  function load() {
+    $('main').innerHTML = P.list(P.say(t('loading')));
+    ask().then(function (res) {
+      if (!res || !res.ok) { $('main').innerHTML = P.list(P.msg(P.errText(res, 'noData'))); return; }
+      data = res; if (!view) whole(); draw();
+    });
+  }
+  function marked() { // 行き先が会場図の上にあるか
+    var g = data.target; if (!g || !data.map) return false;
+    return g.type === 'booth' ? data.map.booths.some(function (b) { return b.no === g.booth; }) : data.map.places.some(function (x) { return x.id === g.id; });
+  }
+  function draw() {
+    var g = data.target, kind = P.who().kind;
+    if (!data.map) {
+      $('main').innerHTML = P.list(P.msg(t('gNoMap')) + (!g ? '' : '<div class="card">' + (g.type === 'booth' ? P.exRow(g) : '<b>' + esc(g.name) + '</b>' + (g.place ? '<div class="sub">' + esc(g.place) + '</div>' : '')) + '</div>'));
+      return;
+    }
+    var h = '<div class="mapw">' + P.svg(data.map, { id: 'mp', view: view, hit: g, route: data.route, start: data.start, href: function (b) { return P.url('booth', { ex: b.exId }); } })
+      + '<div class="zm"><button type="button" id="zin" aria-label="' + esc(t('gBig')) + '">＋</button><button type="button" id="zout" aria-label="' + esc(t('gSmall')) + '">－</button><button type="button" id="zall">' + esc(t('gAll')) + '</button></div></div><div class="foot"><div class="in">';
+    if (!g) h += '<div class="sub" style="text-align:center">' + esc(t('gPick')) + '</div>';
+    else {
+      h += '<div class="row"><b style="flex:3">' + esc(t('gTo')) + '：' + esc((g.booth ? g.booth + ' ' : '') + g.name) + (g.place ? ' <span class="sub">' + esc(g.place) + '</span>' : '') + '</b>' + (g.type === 'booth' ? '<a class="bt" id="more" href="' + esc(P.url('booth', { ex: g.id })) + '">' + esc(t('gMore')) + '</a>' : '') + '</div>';
+      var er = data.fromError === 'none' ? t('gBad') : data.fromError === 'same' ? t('gSame') : '';
+      if (!marked()) h += '<div class="st">' + esc(t('gNoMark')) + '</div>';
+      else if (kind === 'desk') h += '<div class="sub">' + esc(t(data.route.length ? 'gDesk' : 'gNoRoute')) + '</div>';
+      else if (kind !== 'reception') {
+        if (!er && q.from && !data.route.length) er = t('gNoRoute');
+        h += '<div class="sub" style="margin-top:6px">' + esc(t('gHere')) + '</div><div class="line" style="margin-top:4px"><input type="text" id="fr" maxlength="20" autocomplete="off" aria-label="' + esc(t('gHereLabel')) + '" placeholder="' + esc(t('gHereEx')) + '"><button type="button" class="send" id="route">' + esc(t('gRoute')) + '</button></div><div class="st" id="rerr" role="status">' + esc(er) + '</div>';
+      }
+    }
+    $('main').innerHTML = h + '</div></div>';
+    $('zin').onclick = function () { zoom(1 / 1.5); }; $('zout').onclick = function () { zoom(1.5); }; $('zall').onclick = function () { whole(); show(); };
+    if ($('fr')) {
+      $('fr').value = typed; $('fr').oninput = function () { typed = this.value; };
+      $('route').onclick = route; $('fr').onkeydown = function (e) { if (e.key === 'Enter' && !e.isComposing) route(); };
+    }
+  }
+  function route() {
+    var v = $('fr').value.trim(); if (!v || $('route').disabled) return;
+    var before = q.from; q.from = v; $('route').disabled = true; $('rerr').textContent = '';
+    ask().then(function (res) {
+      if (!res || !res.ok) { q.from = before; $('route').disabled = false; $('rerr').textContent = P.errText(res); return; }
+      data = res; if (res.route.length) whole(); draw();
+    });
+  }
+
+  /* 大きく・小さく・指で動かす */
+  function whole() { view = { x: 0, y: 0, w: data.map ? data.map.w : 1, h: data.map ? data.map.h : 1 }; }
+  function show() {
+    var m = data.map;
+    view.x = Math.max(-view.w / 4, Math.min(m.w - view.w * 3 / 4, view.x)); view.y = Math.max(-view.h / 4, Math.min(m.h - view.h * 3 / 4, view.y));
+    $('mp').setAttribute('viewBox', [view.x, view.y, view.w, view.h].join(' '));
+  }
+  function zoom(k) {
+    var m = data.map, w = Math.min(m.w, Math.max(P.sizeOf(m).w * 4, view.w * k)), cx = view.x + view.w / 2, cy = view.y + view.h / 2;
+    view.w = w; view.h = w * m.h / m.w; view.x = cx - view.w / 2; view.y = cy - view.h / 2; show();
+  }
+  var pts = {}, gap = 0, moved = false;
+  function onMap(e) { return e.target.closest && e.target.closest('#mp'); }
+  document.addEventListener('pointerdown', function (e) { if (e.isPrimary) { pts = {}; moved = false; } gap = 0; if (onMap(e)) pts[e.pointerId] = [e.clientX, e.clientY]; });
+  document.addEventListener('pointermove', function (e) {
+    var a = pts[e.pointerId], m = $('mp'); if (!a || !m) return;
+    var k = Object.keys(pts), dx = e.clientX - a[0], dy = e.clientY - a[1];
+    if (k.length === 1) { if (!moved && Math.abs(dx) + Math.abs(dy) < 6) return; var box = m.getBoundingClientRect(), r = Math.max(view.w / box.width, view.h / box.height); view.x -= dx * r; view.y -= dy * r; show(); }
+    pts[e.pointerId] = [e.clientX, e.clientY]; moved = true;
+    if (k.length === 2) { var c = pts[k[0]], d = pts[k[1]], g = Math.hypot(c[0] - d[0], c[1] - d[1]); if (gap && g) zoom(gap / g); gap = g; }
+  });
+  ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function (e) { delete pts[e.pointerId]; gap = 0; }); });
+  document.addEventListener('click', function (e) { if (moved && onMap(e)) e.preventDefault(); }, true); // 動かしたときは、ブースを開かない
+  document.addEventListener('dragstart', function (e) { if (onMap(e)) e.preventDefault(); });
+  P.start({ title: 'map', draw: load });
+})();
+</script>
+</body>
+</html>

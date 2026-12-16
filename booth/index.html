@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>総合展2027 ブースのカード</title>
+<link rel="stylesheet" href="../assets/parts.css">
+</head>
+<!-- G6-3 ブースのカード（工程6）。A16 を呼び、開いたことを残す。メモ（A12）と問い合わせ（A17）はお客様だけに出す。 -->
+<body>
+<div class="top" id="top"></div>
+<div id="main"></div>
+<div id="pop"></div>
+<script src="../assets/config.js"></script>
+<script src="../assets/i18n.js"></script>
+<script src="../assets/common.js"></script>
+<script src="../reception/reception.js"></script>
+<script src="../assets/parts.js"></script>
+<script>
+(function () {
+  var P = Parts, $ = P.$, t = P.t, esc = P.esc;
+  var id = App.params().get('ex') || '', data = null;
+  function load(again) {
+    $('main').innerHTML = P.list(P.say(t('loading')));
+    P.post({ action: 'booth', exhibitor: id, again: again }).then(null, function () { return null; }).then(function (res) {
+      if (!res || !res.ok) { $('main').innerHTML = P.list(P.msg(res && res.error === 'exhibitor' ? t('bGone') : P.errText(res, 'noData'))); return; }
+      data = res; draw();
+    });
+  }
+  function draw() {
+    var e = data.exhibitor, sm = data.map ? P.smallMap(data.map, e.booth) : '', guest = P.who().kind === 'guest';
+    var h = '<div class="card"><div class="ex"><span class="no big">' + esc(e.booth) + '</span><span class="t" style="font-size:20px">' + esc(e.name) + '</span></div>' + (e.checked ? '<div class="ok" style="margin-top:6px">✓ ' + esc(t('checked')) + '</div>' : '')
+      + '<div class="hd">' + esc(t('bKind')) + '</div><div class="memo" style="margin:0">' + esc(e.kind || '―') + '</div><div class="hd">' + esc(t('bGoods')) + '</div><div class="memo" style="margin:0">' + esc(e.goods || '―') + '</div></div>';
+    if (!data.map) h += P.msg(t('gNoMap'));
+    h += '<div class="card" style="padding:8px">' + sm + '<a class="bt w" id="toMap"' + (sm ? ' style="margin-top:8px"' : '') + ' href="' + esc(P.url('map', { ex: e.id })) + '">📍 ' + esc(t('bMap')) + '</a></div>';
+    if (guest) h += '<button type="button" class="go" id="memo">' + esc(t('bMemo')) + '</button><button type="button" class="go w" id="inq">' + esc(t('iTitle')) + '</button>';
+    $('main').innerHTML = P.list(h + P.trial([e]));
+    if (!guest) return;
+    $('memo').onclick = memo;
+    $('inq').onclick = function () { P.inquiry({ exhibitor: e, send: function (q) { q.action = 'inquiry'; return P.post(q); } }); };
+  }
+  function memo() {
+    var e = data.exhibitor, rid = P.rid();
+    P.sheet(t('bMemo'), '<div class="memo"><b>' + esc(e.booth + ' ' + e.name) + '</b></div>' + P.writeBox({ id: 'bm', ph: t('bMemoPh'), go: t('mSave') }) + P.safe());
+    var w = P.bindWrite({ id: 'bm', go: function (v) {
+      w.busy(true); w.show(t('mWait'));
+      var fail = function (res) { if ($('bm')) { w.busy(false); w.show(P.errText(res)); } };
+      P.post({ action: 'memo', text: v, exhibitor: e.id, rid: rid }).then(function (res) { if (res && res.ok) P.pop(t('mSaved')); else fail(res); }, function () { fail(); });
+    } });
+  }
+  P.start({ title: 'bTitle', draw: function () { load(false); }, lang: function () { P.close(); load(true); } });
+})();
+</script>
+</body>
+</html>

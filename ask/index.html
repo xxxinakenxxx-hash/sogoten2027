@@ -62,6 +62,7 @@ button{font-family:inherit;cursor:pointer}
 .card{background:#fff;border-radius:18px;overflow:hidden;margin:6px 0 6px 46px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .card .hd{background:var(--main);color:#fff;font-weight:700;font-size:16px;padding:7px 12px}
 .bo{display:flex;align-items:center;gap:9px;padding:9px 12px;border-bottom:1px solid #f1e6df}
+a.bo{color:inherit;text-decoration:none}.bo .ar{color:var(--deep);font-size:24px}
 .bo .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--main);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center}
 .bo .t{flex:1;line-height:1.3}
 .bo .nm{font-weight:700;font-size:17px}
@@ -126,7 +127,8 @@ button{font-family:inherit;cursor:pointer}
   var lang = App.getLang();
   var DRAFT_KEY = 'sogoten2027_ask_draft';
   var consultId = '';
-  var history = []; // AI に渡す会話（直近6件。仕様書 4-3）
+  var said = [];  // この画面で話したことと答え
+  var talks = []; // AI に渡す会話（直近6件。仕様書 4-3）
   var busy = false;
 
   /* ---------- 文字 ---------- */
@@ -248,7 +250,7 @@ button{font-family:inherit;cursor:pointer}
     if (res.exhibitors.length) {
       h += '<div class="hd">📍 ' + esc(t('boothsHead')) + '</div>';
       res.exhibitors.forEach(function (e, i) {
-        h += '<div class="bo"><span class="n">' + (i + 1) + '</span><div class="t"><div class="nm">' + esc(e.name) + '</div><div class="no">' + esc(t('booth')) + ' <b>' + esc(e.booth) + '</b></div>' + (e.checked ? '<div class="ok">✅ ' + esc(t('checked')) + '</div>' : '') + '</div></div>';
+        h += '<a class="bo" href="' + esc(boothUrl(e.id)) + '"><span class="n">' + (i + 1) + '</span><div class="t"><div class="nm">' + esc(e.name) + '</div><div class="no">' + esc(t('booth')) + ' <b>' + esc(e.booth) + '</b></div>' + (e.checked ? '<div class="ok">✅ ' + esc(t('checked')) + '</div>' : '') + '</div><span class="ar">›</span></a>';
       });
     }
     if (res.facilities.length) {
@@ -257,7 +259,13 @@ button{font-family:inherit;cursor:pointer}
     }
     if (res.exhibitors.some(function (e) { return /^2026-/.test(e.id); })) h += '<div class="note">' + esc(t('askTrialNote')) + '</div>';
     c.innerHTML = h;
+    // ブースのカードから戻ったとき、話したことと答えをもう一度出せるようにする
+    [].forEach.call(c.querySelectorAll('a.bo'), function (a) { a.addEventListener('click', function () { history.replaceState({ said: said }, ''); }); });
     $('talk').appendChild(c); scroll();
+  }
+  /* 出展社を押すと、ブースのカード（G6-3）を開く */
+  function boothUrl(id) {
+    return '../booth/?lang=' + lang + (reception ? '&mode=reception' : '') + '&ex=' + encodeURIComponent(id) + '#' + (who.pass ? 'pass=' + encodeURIComponent(who.pass) : (who.id ? 'id=' + encodeURIComponent(who.id) + '&' : '') + 'ses=' + encodeURIComponent(who.sid || App.getSid()));
   }
 
   function showNotice(s) { $('notice').textContent = s; $('notice').classList.remove('hidden'); }
@@ -273,7 +281,7 @@ button{font-family:inherit;cursor:pointer}
     addMine(s);
     box.value = ''; onInput();
     var wait = addAi('', { wait: true });
-    App.post({ action: 'consult', id: who.id, ses: who.sid, pass: who.pass, mode: reception ? 'reception' : '', consultId: consultId, history: history.slice(-6), text: s, lang: lang })
+    App.post({ action: 'consult', id: who.id, ses: who.sid, pass: who.pass, mode: reception ? 'reception' : '', consultId: consultId, history: talks.slice(-6), text: s, lang: lang })
       .then(function (res) {
         wait.remove();
         if (!res || !res.ok) {
@@ -281,9 +289,10 @@ button{font-family:inherit;cursor:pointer}
           else showNotice(t(res && res.error === 'busy' ? 'askBusy' : 'askStopped'));
           restore(s); return;
         }
-        history.push({ role: 'user', text: s });
-        history.push({ role: 'ai', text: res.text });
-        history = history.slice(-6);
+        talks.push({ role: 'user', text: s });
+        talks.push({ role: 'ai', text: res.text });
+        talks = talks.slice(-6);
+        said.push({ q: s, res: res });
         consultId = res.type === 'answer' ? '' : res.consultId; // 答えを出したら1回の相談の終わり（仕様書 5-2）
         addAi(res.text, { choices: res.choices });
         if (res.type === 'answer') addCard(res);
@@ -310,6 +319,11 @@ button{font-family:inherit;cursor:pointer}
   if (!App.configured()) { showNotice(t('noData')); $('mic').disabled = true; box.disabled = true; return; }
   if (reception && !who.pass) { location.replace('../reception/'); return; }
   if (!reception) { try { var dr = localStorage.getItem(DRAFT_KEY); if (dr) { box.value = dr; onInput(); } } catch (e) {} }
+  if (history.state && history.state.said) {
+    said = history.state.said;
+    said.forEach(function (x) { addMine(x.q); addAi(x.res.text); if (x.res.type === 'answer') addCard(x.res); });
+    $('quickWrap').classList.add('hidden');
+  }
   if (!SR) showNotice(t('noVoice'));
 })();
 </script>
