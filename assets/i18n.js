@@ -894,7 +894,8 @@
       utStaff: '営業・スタッフとして使う', utStaffSub: '丸菱営業・運営スタッフとして記録します',
       utExhibitor: '出展社として使う', utExhibitorSub: '出展社スタッフとして記録します',
       gcConfirmed: '入場が確認されました', gcQr: 'QRコード: ', gcYourBiz: 'あなたの業態',
-      gcUndetected: '業態を認識できませんでした', gcAiNote: 'AIが業態に合わせた\n回答を提供します', gcStart: 'ガイドを開始する'
+      gcUndetected: '業態を認識できませんでした', gcAiNote: 'AIが業態に合わせた\n回答を提供します', gcStart: 'ガイドを開始する',
+      welcome: 'ようこそ、総合展2027へ', greetName: '{c}　{n} 様', greetNameOnly: '{n} 様'
     },
     en: {
       heroName: 'Marubishi Group Sogoten 2027',
@@ -908,7 +909,8 @@
       utStaff: 'Use as sales / staff', utStaffSub: 'Recorded as Marubishi sales or event staff',
       utExhibitor: 'Use as an exhibitor', utExhibitorSub: 'Recorded as exhibitor staff',
       gcConfirmed: 'Entry confirmed', gcQr: 'QR code: ', gcYourBiz: 'Your industry',
-      gcUndetected: 'Could not identify your industry', gcAiNote: 'The AI will tailor\nanswers to your industry', gcStart: 'Start the guide'
+      gcUndetected: 'Could not identify your industry', gcAiNote: 'The AI will tailor\nanswers to your industry', gcStart: 'Start the guide',
+      welcome: 'Welcome to Sogoten 2027', greetName: '{n}, {c}', greetNameOnly: '{n}'
     },
     zh: {
       heroName: '丸菱集团 综合展2027',
@@ -922,7 +924,8 @@
       utStaff: '以营业・工作人员身份使用', utStaffSub: '记录为丸菱营业・运营工作人员',
       utExhibitor: '以参展商身份使用', utExhibitorSub: '记录为参展商工作人员',
       gcConfirmed: '已确认入场', gcQr: '二维码: ', gcYourBiz: '您的业态',
-      gcUndetected: '未能识别业态', gcAiNote: 'AI将根据您的业态\n提供相应的解答', gcStart: '开始导览'
+      gcUndetected: '未能识别业态', gcAiNote: 'AI将根据您的业态\n提供相应的解答', gcStart: '开始导览',
+      welcome: '欢迎来到综合展2027', greetName: '{c}　{n} 先生/女士', greetNameOnly: '{n} 先生/女士'
     },
     ko: {
       heroName: '마루비시 그룹 종합전2027',
@@ -936,7 +939,8 @@
       utStaff: '영업・스태프로 사용', utStaffSub: '마루비시 영업・운영 스태프로 기록합니다',
       utExhibitor: '출전사로 사용', utExhibitorSub: '출전사 스태프로 기록합니다',
       gcConfirmed: '입장이 확인되었습니다', gcQr: 'QR 코드: ', gcYourBiz: '고객님의 업태',
-      gcUndetected: '업태를 인식하지 못했습니다', gcAiNote: 'AI가 업태에 맞춰\n답변을 제공합니다', gcStart: '가이드 시작'
+      gcUndetected: '업태를 인식하지 못했습니다', gcAiNote: 'AI가 업태에 맞춰\n답변을 제공합니다', gcStart: '가이드 시작',
+      welcome: '종합전2027에 오신 것을 환영합니다', greetName: '{c} {n} 님', greetNameOnly: '{n} 님'
     }
   };
   Object.keys(E).forEach(function (c) { Object.keys(E[c]).forEach(function (k) { D[c][k] = E[c][k]; }); });
