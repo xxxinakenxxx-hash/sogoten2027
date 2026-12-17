@@ -7,14 +7,27 @@
 <title>総合展2027 入場証のQRを読む</title>
 <link rel="stylesheet" href="../assets/app.css">
 </head>
-<!-- G0-5 入場証のQRを読む画面。アプリの中のカメラで入場証のQRを読み、入場証の番号を付けてはじめの画面（G0-2）に戻る。どの表にも触れない。 -->
+<!-- G0-5 入場証のQRを読む画面（必ず通る）。2026年のアプリと同じ並び。読めたら入場証の番号を付けて、はじめの画面（G0-2）の業態の確認へ。
+     読めない人は下の「QRが読めない場合はこちら」から利用区分を選び、ホームへ。どの表にも触れない。 -->
 <body class="theme-red">
-  <div class="bar"><span data-t="qrTitle">入場証のQRを読む</span><select class="lang" id="lang" aria-label="Language"></select></div>
+  <div class="bar"><span data-t="appName">総合展2027</span><select class="lang" id="lang" aria-label="Language"></select></div>
   <main>
-    <a class="back" id="back" href="#">‹ <span data-t="back">もどる</span></a>
-    <div class="cam"><video id="video" playsinline muted></video></div>
-    <div class="card" style="text-align:center" id="guide" data-t="qrGuide"></div>
-    <p class="error hidden" id="msg"></p>
+    <div class="entry" id="scan">
+      <div class="icon">📷</div>
+      <div class="notice hidden" id="notice"></div>
+      <div class="big" data-t="qrBig"></div>
+      <div class="red" data-t="qrNotFlyer"></div>
+      <div class="guide" data-t="qrHold"></div>
+      <div class="cam"><video id="video" playsinline muted></video></div>
+      <p class="error hidden" id="msg"></p>
+      <button class="linkbtn" id="cant" type="button" data-t="qrCantRead"></button>
+    </div>
+    <div class="hidden" id="usage">
+      <div class="entry"><div class="icon">👤</div><div class="h" data-t="utTitle"></div><p class="muted" data-t="utSub"></p></div>
+      <button class="ut v" data-u="visitor"><span data-t="utVisitor"></span><small data-t="utVisitorSub"></small></button>
+      <button class="ut s" data-u="staff"><span data-t="utStaff"></span><small data-t="utStaffSub"></small></button>
+      <button class="ut x" data-u="exhibitor"><span data-t="utExhibitor"></span><small data-t="utExhibitorSub"></small></button>
+    </div>
     <canvas id="canvas" class="hidden"></canvas>
   </main>
 <script src="../assets/config.js"></script>
@@ -24,33 +37,48 @@
 <script>
 (function () {
   var lang = App.getLang();
-  var sid = App.getSid();
-  var msg = document.getElementById('msg');
-  function draw(l) { lang = l; I18N.apply(l); document.getElementById('back').href = App.homeUrl(l, { sid: sid }); }
-  App.setupLangSelect(document.getElementById('lang'), lang, draw, '');
+  var $ = function (id) { return document.getElementById(id); };
+  // 同意の前には開かない（2026年と同じ順：同意 → 入場証のQR）
+  if (!App.hasConsent()) { location.replace('../?lang=' + lang); return; }
+  var noticeKey = '';
+  function draw(l) { lang = l; I18N.apply(l); if (noticeKey) $('notice').textContent = I18N.t(l, noticeKey); }
+  App.setupLangSelect($('lang'), lang, draw, '');
   draw(lang);
-  function show(key) { msg.textContent = I18N.t(lang, key); msg.classList.remove('hidden'); }
+  function show(key) { $('msg').textContent = I18N.t(lang, key); $('msg').classList.remove('hidden'); }
+  function notice(key) { noticeKey = key; $('notice').textContent = I18N.t(lang, key); $('notice').classList.remove('hidden'); $('msg').classList.add('hidden'); }
   if (!App.configured()) { show('noData'); return; }
 
-  /** 読んだ中身から入場証の番号を取り出す（番号そのもの、または ?id= の付いた住所） */
-  function pickId(text) {
+  /** 読んだ中身を見分ける：入場証の番号（番号そのもの、または ?id= の付いた住所）／アプリの住所などの住所／そのほか */
+  function classify(text) {
     text = String(text || '').trim();
-    try { var u = new URL(text); var q = u.searchParams.get('id'); if (q) text = q.trim(); } catch (e) {}
-    return /^[A-Za-z0-9_-]{1,64}$/.test(text) ? text : '';
+    if (/^https?:\/\//i.test(text) || /sogoten/i.test(text)) {
+      try { var q = new URL(text).searchParams.get('id'); if (q && /^[A-Za-z0-9_-]{1,64}$/.test(q.trim())) return { id: q.trim() }; } catch (e) {}
+      return { url: true };
+    }
+    return /^[A-Za-z0-9_-]{1,64}$/.test(text) ? { id: text } : {};
   }
 
-  var video = document.getElementById('video');
-  var canvas = document.getElementById('canvas');
+  var video = $('video');
+  var canvas = $('canvas');
   var ctx = canvas.getContext('2d', { willReadFrequently: true });
   var detector = ('BarcodeDetector' in window) ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
   var done = false, misses = 0;
+  function stopCam() { try { video.srcObject.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
+
+  function go(entry, from) {
+    done = true;
+    stopCam();
+    App.setEntry(entry);
+    var who = App.entryWho(entry);
+    who.from = from;
+    location.replace(App.homeUrl(lang, who));
+  }
 
   function found(raw) {
-    var id = pickId(raw);
-    if (!id) { misses++; if (misses % 20 === 1) show('qrFail'); return; }
-    done = true;
-    try { video.srcObject.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
-    location.replace(App.homeUrl(lang, { id: id, sid: sid }));
+    var r = classify(raw);
+    if (r.url) { notice('qrAppUrl'); return; } // 2026年と同じ案内。カメラはそのまま読み続ける
+    if (!r.id) { misses++; if (misses % 20 === 1) show('qrFail'); return; }
+    go({ id: r.id }, 'qr');
   }
 
   function tick() {
@@ -68,6 +96,16 @@
     }
     setTimeout(tick, 200);
   }
+
+  // QRが読めない人：利用区分を選んでホームへ（営業の入口にはつながない）
+  $('cant').addEventListener('click', function () {
+    done = true; stopCam();
+    $('scan').classList.add('hidden'); $('usage').classList.remove('hidden');
+    window.scrollTo(0, 0);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-u]'), function (b) {
+    b.addEventListener('click', function () { go({ usage: b.getAttribute('data-u') }, 'usage'); });
+  });
 
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { show('camError'); return; }
   navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })

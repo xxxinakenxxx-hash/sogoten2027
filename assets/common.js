@@ -52,8 +52,20 @@
     if (who.id) q += '&id=' + encodeURIComponent(who.id);
     if (who.sid) q += '&ses=' + encodeURIComponent(who.sid); // GAS は sid という名前を受け付けないため ses にする
     if (who.pass) q += '&pass=' + encodeURIComponent(who.pass);
+    if (who.consented) q += '&c=1'; // 入口の画面で同意した（GAS のはじめの画面が、同意を A02 で書く）
+    if (who.from) q += '&from=' + encodeURIComponent(who.from); // qr：入場証を読んだ直後（業態の確認を出す）
+    if (who.usage) q += '&usage=' + encodeURIComponent(who.usage); // QRが読めない人が選んだ利用区分
     return cfg.publicExec + '?' + q;
   }
+
+  /* お客様の入口（2026年と同じ流れ）。同意はこの端末に、入場証の番号か選んだ利用区分はこのタブに残す（2026年と同じ残し方） */
+  var CONSENT_KEY = 'sogoten2027_consent';
+  var ENTRY_KEY = 'sogoten2027_entry';
+  function hasConsent() { try { return localStorage.getItem(CONSENT_KEY) === '1'; } catch (e) { return false; } }
+  function setConsent() { try { localStorage.setItem(CONSENT_KEY, '1'); } catch (e) {} }
+  function getEntry() { try { var v = JSON.parse(sessionStorage.getItem(ENTRY_KEY) || 'null'); return v && (v.id || v.usage) ? v : null; } catch (e) { return null; } }
+  function setEntry(v) { try { sessionStorage.setItem(ENTRY_KEY, JSON.stringify(v)); } catch (e) {} }
+  function entryWho(v) { return { id: v.id || '', usage: v.usage || '', sid: getSid(), consented: true }; }
 
   /** 試験のときだけ使えるリセット（要件 Z-9） */
   function maybeReset() {
@@ -64,5 +76,6 @@
     return false;
   }
 
-  window.App = { cfg: cfg, params: params, hashParams: hashParams, getLang: getLang, getSid: getSid, configured: configured, post: post, setupLangSelect: setupLangSelect, homeUrl: homeUrl, maybeReset: maybeReset };
+  window.App = { cfg: cfg, params: params, hashParams: hashParams, getLang: getLang, getSid: getSid, configured: configured, post: post, setupLangSelect: setupLangSelect, homeUrl: homeUrl, maybeReset: maybeReset,
+    hasConsent: hasConsent, setConsent: setConsent, getEntry: getEntry, setEntry: setEntry, entryWho: entryWho };
 })();

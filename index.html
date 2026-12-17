@@ -7,16 +7,24 @@
 <title>総合展2027</title>
 <link rel="stylesheet" href="assets/app.css">
 </head>
-<!-- G0-1 入口の画面（お客様）。招待状のQRで開き、入場証の番号を GAS のはじめの画面（G0-2）へ渡して移るだけ。どの表にも触れない。 -->
+<!-- G0-1 入口の画面（お客様）。2026年のアプリと同じ流れ：同意 → 入場証のQRを読む（qr/）→ 業態の確認 → ホーム。
+     同意はこの端末に残すだけで、どの表にも触れない（入場証の番号がわかった後、GAS のはじめの画面が A02 で書く）。 -->
 <body class="theme-red">
-  <div class="bar"><span><span data-t="appName">総合展2027</span><span class="who" data-t="customerLabel">お客様</span></span></div>
+  <div class="bar"><span data-t="appName">総合展2027</span><select class="lang" id="lang" aria-label="Language"></select></div>
   <main>
-    <div class="center" id="loading">
-      <div class="spin"></div>
-      <div data-t="loading">読み込んでいます…</div>
-      <div class="muted" data-t="dates"></div>
-    </div>
+    <div class="center" id="loading"><div class="spin"></div><div data-t="loading">読み込んでいます…</div></div>
     <div class="card hidden" id="error"><p class="error" data-t="noData"></p></div>
+    <div id="consent" class="hidden">
+      <!-- 2027年の絵がないあいだは、絵の場所に文字で出す（2026-12-17 管理側の指示） -->
+      <div class="hero"><b data-t="heroName"></b><span data-t="dates"></span></div>
+      <button class="acc" id="acc" type="button" aria-expanded="false"><span data-t="consentAccTitle"></span><span id="accArr">⌄</span></button>
+      <div class="acc-body hidden" id="accBody">
+        <div class="temp" data-t="consentTemp"></div>
+        <div data-t="consentBody"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="check"><span data-t="consentCheck"></span></label>
+      <button class="btn primary" id="ok" disabled data-t="consentOk"></button>
+    </div>
   </main>
 <script src="assets/config.js"></script>
 <script src="assets/i18n.js"></script>
@@ -25,17 +33,29 @@
 (function () {
   App.maybeReset();
   var lang = App.getLang();
-  I18N.apply(lang);
-  if (!App.configured()) {
-    document.getElementById('loading').classList.add('hidden');
-    document.getElementById('error').classList.remove('hidden');
+  var $ = function (id) { return document.getElementById(id); };
+  function draw(l) { lang = l; I18N.apply(l); }
+  App.setupLangSelect($('lang'), lang, draw, '');
+  draw(lang);
+  $('loading').classList.add('hidden');
+  if (!App.configured()) { $('error').classList.remove('hidden'); return; }
+  // 同意済みの端末：このタブで入場証を読んだ（または区分を選んだ）後ならホームへ、まだなら入場証のQRを読む画面へ
+  if (App.hasConsent()) {
+    var entry = App.getEntry();
+    location.replace(entry ? App.homeUrl(lang, App.entryWho(entry)) : 'qr/?lang=' + lang);
     return;
   }
-  // 招待状のQRの中の入場証の番号（?id=）。読まずに開いたときはセッションIDだけを付ける
-  var id = (App.params().get('id') || '').trim();
-  if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) id = '';
-  var sid = App.getSid();
-  location.replace(App.homeUrl(lang, { id: id, sid: sid }));
+  $('consent').classList.remove('hidden');
+  $('acc').addEventListener('click', function () {
+    var open = $('accBody').classList.toggle('hidden') === false;
+    $('acc').setAttribute('aria-expanded', open ? 'true' : 'false');
+    $('accArr').style.transform = open ? 'rotate(180deg)' : '';
+  });
+  $('check').addEventListener('change', function () { $('ok').disabled = !$('check').checked; });
+  $('ok').addEventListener('click', function () {
+    App.setConsent();
+    location.href = 'qr/?lang=' + lang;
+  });
 })();
 </script>
 </body>

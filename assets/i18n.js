@@ -879,6 +879,67 @@
       aDone: '✓ 설문을 보냈습니다'
     }
   };
+  // お客様の入口（同意 → 入場証のQRを読む → 業態の確認）。2026年のアプリと同じ流れ・言葉（2026-12-17 管理側の指示）。
+  // 2026年に日本語しかなかった文（QRの画面・利用区分の画面）の訳は AI が付けたもの。
+  var E = {
+    ja: {
+      heroName: '丸菱グループ 総合展2027',
+      consentAccTitle: '個人情報およびAI利用に関するご確認',
+      consentCheck: '個人情報の取扱い、AIによる処理、およびプライバシーポリシーに同意します。', consentOk: '同意して開始',
+      qrBig: '入場証のQRを\n読み取ってください', qrNotFlyer: 'チラシ・ポスター・案内POPのQRではありません',
+      qrHold: '入場証に印字されている、来場者ID用のQRをカメラにかざしてください。',
+      qrCantRead: 'QRが読めない場合はこちら', qrAppUrl: 'これはアプリURLのQRです。入場証のQRを読み取ってください。',
+      utTitle: '利用区分を選択してください', utSub: 'QRを読み取らずに利用する場合、集計用の区分を選択します。',
+      utVisitor: '来場者として使う', utVisitorSub: 'QRなし来場者として記録します',
+      utStaff: '営業・スタッフとして使う', utStaffSub: '丸菱営業・運営スタッフとして記録します',
+      utExhibitor: '出展社として使う', utExhibitorSub: '出展社スタッフとして記録します',
+      gcConfirmed: '入場が確認されました', gcQr: 'QRコード: ', gcYourBiz: 'あなたの業態',
+      gcUndetected: '業態を認識できませんでした', gcAiNote: 'AIが業態に合わせた\n回答を提供します', gcStart: 'ガイドを開始する'
+    },
+    en: {
+      heroName: 'Marubishi Group Sogoten 2027',
+      consentAccTitle: 'About Personal Data & AI Use',
+      consentCheck: 'I agree to the handling of personal data, AI processing, and the Privacy Policy.', consentOk: 'Agree & Start',
+      qrBig: 'Scan the QR on\nyour admission badge', qrNotFlyer: 'Not the QR on flyers, posters or signs',
+      qrHold: 'Hold the visitor ID QR printed on your admission badge up to the camera.',
+      qrCantRead: 'Cannot read the QR? Tap here', qrAppUrl: 'This is the QR for the app URL. Please scan the QR on your admission badge.',
+      utTitle: 'Please choose how you use the app', utSub: 'If you use the app without scanning the QR, choose a category for our statistics.',
+      utVisitor: 'Use as a visitor', utVisitorSub: 'Recorded as a visitor without QR',
+      utStaff: 'Use as sales / staff', utStaffSub: 'Recorded as Marubishi sales or event staff',
+      utExhibitor: 'Use as an exhibitor', utExhibitorSub: 'Recorded as exhibitor staff',
+      gcConfirmed: 'Entry confirmed', gcQr: 'QR code: ', gcYourBiz: 'Your industry',
+      gcUndetected: 'Could not identify your industry', gcAiNote: 'The AI will tailor\nanswers to your industry', gcStart: 'Start the guide'
+    },
+    zh: {
+      heroName: '丸菱集团 综合展2027',
+      consentAccTitle: '关于个人信息及AI使用的确认',
+      consentCheck: '我同意个人信息的处理、AI处理及隐私政策。', consentOk: '同意并开始',
+      qrBig: '请读取\n入场证上的二维码', qrNotFlyer: '不是传单、海报或指示牌上的二维码',
+      qrHold: '请将入场证上印有的来宾ID二维码对准相机。',
+      qrCantRead: '无法读取二维码时请点这里', qrAppUrl: '这是应用网址的二维码。请读取入场证上的二维码。',
+      utTitle: '请选择使用类别', utSub: '不读取二维码使用时，请选择用于统计的类别。',
+      utVisitor: '以来宾身份使用', utVisitorSub: '记录为无二维码来宾',
+      utStaff: '以营业・工作人员身份使用', utStaffSub: '记录为丸菱营业・运营工作人员',
+      utExhibitor: '以参展商身份使用', utExhibitorSub: '记录为参展商工作人员',
+      gcConfirmed: '已确认入场', gcQr: '二维码: ', gcYourBiz: '您的业态',
+      gcUndetected: '未能识别业态', gcAiNote: 'AI将根据您的业态\n提供相应的解答', gcStart: '开始导览'
+    },
+    ko: {
+      heroName: '마루비시 그룹 종합전2027',
+      consentAccTitle: '개인정보 및 AI 이용에 관한 확인',
+      consentCheck: '개인정보 취급, AI 처리 및 개인정보처리방침에 동의합니다.', consentOk: '동의하고 시작',
+      qrBig: '입장증의 QR을\n읽어 주세요', qrNotFlyer: '전단지・포스터・안내 POP의 QR이 아닙니다',
+      qrHold: '입장증에 인쇄된 내방객 ID용 QR을 카메라에 비춰 주세요.',
+      qrCantRead: 'QR을 읽을 수 없는 경우는 여기', qrAppUrl: '이것은 앱 URL의 QR입니다. 입장증의 QR을 읽어 주세요.',
+      utTitle: '이용 구분을 선택해 주세요', utSub: 'QR을 읽지 않고 이용하는 경우, 집계용 구분을 선택합니다.',
+      utVisitor: '내방객으로 사용', utVisitorSub: 'QR 없는 내방객으로 기록합니다',
+      utStaff: '영업・스태프로 사용', utStaffSub: '마루비시 영업・운영 스태프로 기록합니다',
+      utExhibitor: '출전사로 사용', utExhibitorSub: '출전사 스태프로 기록합니다',
+      gcConfirmed: '입장이 확인되었습니다', gcQr: 'QR 코드: ', gcYourBiz: '고객님의 업태',
+      gcUndetected: '업태를 인식하지 못했습니다', gcAiNote: 'AI가 업태에 맞춰\n답변을 제공합니다', gcStart: '가이드 시작'
+    }
+  };
+  Object.keys(E).forEach(function (c) { Object.keys(E[c]).forEach(function (k) { D[c][k] = E[c][k]; }); });
   var CODES = ['ja', 'en', 'zh', 'ko'];
   function norm(code) { return CODES.indexOf(code) >= 0 ? code : 'ja'; }
   window.I18N = {
