@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>総合展2027</title>
-<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app.css?v=20261218">
 </head>
 <!-- G0-1 入口の画面（お客様）。2026年のアプリと同じ流れ：同意 → 入場証のQRを読む（qr/）→ 業態の確認 → ホーム。
      同意はこの端末に残すだけで、どの表にも触れない（入場証の番号がわかった後、GAS のはじめの画面が A02 で書く）。 -->
@@ -19,16 +19,19 @@
       <div class="hero"><b data-t="heroName"></b><span data-t="dates"></span></div>
       <button class="acc" id="acc" type="button" aria-expanded="false"><span data-t="consentAccTitle"></span><span id="accArr">⌄</span></button>
       <div class="acc-body hidden" id="accBody">
-        <div class="temp" data-t="consentTemp"></div>
-        <div data-t="consentBody"></div>
+        <!-- 2026年の同意文（稲森の方針。2026-12-18 管理側の指示）。本文3段落と「日本語版が正」 -->
+        <p data-t="consentP1"></p>
+        <p data-t="consentP2"></p>
+        <p data-t="consentP3"></p>
+        <p class="muted" data-t="consentPrevail"></p>
       </div>
       <label class="check"><input type="checkbox" id="check"><span data-t="consentCheck"></span></label>
       <button class="btn primary" id="ok" disabled data-t="consentOk"></button>
     </div>
   </main>
-<script src="assets/config.js"></script>
-<script src="assets/i18n.js"></script>
-<script src="assets/common.js"></script>
+<script src="assets/config.js?v=20261218"></script>
+<script src="assets/i18n.js?v=20261218"></script>
+<script src="assets/common.js?v=20261218"></script>
 <script>
 (function () {
   App.maybeReset();
